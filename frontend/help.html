@@ -249,16 +249,19 @@
                 </tbody>
             </table>
 
-            <h4 style="margin-top: 25px;">Running Backend Services</h4>
+            <h4 style="margin-top: 25px;">Running Unified Production Server</h4>
             <div style="background: #F5F6FA; padding: 15px; border-left: 4px solid #0A3D62; margin-top: 10px;">
-                <strong>Legal Awareness API (Flask):</strong><br>
+                <strong>Unified FastAPI Backend + UI (Recommended):</strong><br>
                 <code style="background: white; padding: 5px; display: inline-block; margin-top: 5px;">
-                    cd "LEGAL AWARENESS MODULE/legal-awareness-backend" && python src/app.py
+                    uvicorn server.app:app --host 0.0.0.0 --port 8000
                 </code><br><br>
-                
-                <strong>University Support API (FastAPI):</strong><br>
+
+                <strong>Standalone Research Backends:</strong><br>
                 <code style="background: white; padding: 5px; display: inline-block; margin-top: 5px;">
-                    cd "UNIVERSITY SUPPORT MODULE/backend/api" && uvicorn app:app --reload --port 8000
+                    cd "LEGAL AWARENESS MODULE/legal-awareness-backend" &amp;&amp; python src/app.py
+                </code><br>
+                <code style="background: white; padding: 5px; display: inline-block; margin-top: 5px;">
+                    cd "UNIVERSITY SUPPORT MODULE/backend" &amp;&amp; uvicorn api.app:app --reload --port 8000
                 </code>
             </div>
         </section>
@@ -314,22 +317,22 @@
             <h3>📧 Contact & Support</h3>
             <div class="info-grid">
                 <div class="info-item">
-                    <strong>Developer:</strong> Umashankar
+                    <strong>Developer:</strong> Kesireddi Sai Uma Shankar
                 </div>
                 <div class="info-item">
-                    <strong>Email:</strong> umashankar@university.edu
+                    <strong>Email:</strong> ksaiumashankar@gmail.com
                 </div>
                 <div class="info-item">
                     <strong>Department:</strong> Computer Science & Engineering
                 </div>
                 <div class="info-item">
-                    <strong>Project Type:</strong> Final Year Project (B.Tech)
+                    <strong>Project Type:</strong> Final Year Research (Confluence 2026)
                 </div>
                 <div class="info-item">
                     <strong>Documentation:</strong> <a href="reports.html">Download Technical Docs</a>
                 </div>
                 <div class="info-item">
-                    <strong>Source Code:</strong> Available on request
+                    <strong>Source Code:</strong> <a href="https://github.com/umashankar1735/unified-digital-companion" target="_blank">GitHub Repository</a>
                 </div>
             </div>
         </section>
@@ -352,19 +355,14 @@
                         <td><button class="btn-secondary" onclick="openPaper()">View</button></td>
                     </tr>
                     <tr>
-                        <td>Technical Documentation</td>
-                        <td>Detailed implementation guide</td>
+                        <td>Evaluation Metrics (JSON)</td>
+                        <td>Complete Confluence 2026 metrics payload</td>
                         <td><button class="btn-secondary" onclick="downloadTechDoc()">Download</button></td>
                     </tr>
                     <tr>
-                        <td>Viva Presentation</td>
-                        <td>PowerPoint slides for project defense</td>
-                        <td><button class="btn-secondary" onclick="downloadPresentation()">Download</button></td>
-                    </tr>
-                    <tr>
-                        <td>Demo Video</td>
-                        <td>System walkthrough and features</td>
-                        <td><button class="btn-secondary" onclick="viewDemo()">Watch</button></td>
+                        <td>GitHub Repository</td>
+                        <td>Full RAG pipelines &amp; unified production server</td>
+                        <td><button class="btn-secondary" onclick="window.open('https://github.com/umashankar1735/unified-digital-companion', '_blank')">Open Repo</button></td>
                     </tr>
                 </tbody>
             </table>
@@ -376,6 +374,7 @@
         <p>&copy; 2026 Universal Digital Campus System. All rights reserved.</p>
     </footer>
 
+    <script src="config.js"></script>
     <script src="script.js"></script>
     <script>
         function scrollToSection(sectionId) {
@@ -383,19 +382,11 @@
         }
 
         function openPaper() {
-            showAlert('Opening published research paper...', 'info');
+            window.open(apiUrl('/api/download/paper'), '_blank');
         }
 
         function downloadTechDoc() {
-            showAlert('Downloading technical documentation...', 'success');
-        }
-
-        function downloadPresentation() {
-            showAlert('Downloading viva presentation slides...', 'success');
-        }
-
-        function viewDemo() {
-            showAlert('Opening demo video in media player...', 'info');
+            window.open(apiUrl('/api/download/report'), '_blank');
         }
     </script>
 </body>

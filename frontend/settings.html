@@ -68,7 +68,7 @@
                 </tr>
                 <tr>
                     <td><strong>Institution:</strong></td>
-                    <td>University [Name]</td>
+                    <td>Amrita Vishwa Vidyapeetham, Amaravati</td>
                 </tr>
                 <tr>
                     <td><strong>Department:</strong></td>
@@ -184,25 +184,32 @@
                 </thead>
                 <tbody>
                     <tr>
+                        <td><strong>Unified Intent Router API</strong></td>
+                        <td><code>/api/route</code> (POST)</td>
+                        <td>Unified (8000 / Cloud)</td>
+                        <td><span class="status-badge success">Active</span></td>
+                    </tr>
+                    <tr>
                         <td><strong>Legal Awareness API</strong></td>
-                        <td>http://localhost:5000/query</td>
-                        <td>5000</td>
+                        <td><code>/api/legal/ask</code> &amp; <code>/api/v1/ask</code></td>
+                        <td>Unified (8000 / Cloud)</td>
                         <td><span class="status-badge success">Active</span></td>
                     </tr>
                     <tr>
                         <td><strong>University Support API</strong></td>
-                        <td>http://localhost:8000/query</td>
-                        <td>8000</td>
+                        <td><code>/api/university/ask</code> &amp; <code>/ask</code></td>
+                        <td>Unified (8000 / Cloud)</td>
                         <td><span class="status-badge success">Active</span></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Intent Router API</strong></td>
-                        <td>http://localhost:7000/route</td>
-                        <td>7000</td>
-                        <td><span class="status-badge warning">Not Configured</span></td>
                     </tr>
                 </tbody>
             </table>
+            <div class="form-group" style="margin-top: 20px;">
+                <label for="backendBaseUrl">Backend API Base URL Override (optional, leave empty for same-origin / default Render backend):</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="backendBaseUrl" placeholder="https://unified-digital-companion.onrender.com" style="flex: 1;">
+                    <button type="button" class="btn-primary" onclick="saveBackendOverride()">Save API URL</button>
+                </div>
+            </div>
         </section>
 
         <!-- Performance Settings -->
@@ -303,6 +310,7 @@
                 <button class="btn-secondary" onclick="exportConfig()">Export Configuration</button>
                 <button class="btn-secondary" onclick="viewLogs()">View System Logs</button>
             </div>
+            <pre id="logsPanel" style="display:none; background:#1B2A49; color:#E8F5E9; padding:15px; margin-top:15px; overflow-x:auto; font-size:12px;"></pre>
         </section>
     </main>
 
@@ -311,118 +319,169 @@
         <p>&copy; 2026 Universal Digital Campus System. All rights reserved.</p>
     </footer>
 
+    <script src="config.js"></script>
     <script src="script.js"></script>
     <script>
-        // Legal Settings Form
-        document.getElementById('legalSettingsForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            if (!validateForm(this)) {
-                return;
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlInput = document.getElementById('backendBaseUrl');
+            if (urlInput) {
+                urlInput.value = localStorage.getItem('udc_api_base') || '';
             }
-            
-            showLoading();
-            setTimeout(() => {
-                hideLoading();
-                showAlert('Legal module settings updated successfully!', 'success');
-            }, 1000);
+            try {
+                const res = await apiFetch('/api/settings', { method: 'GET', headers: {} });
+                const s = res.settings || {};
+                if (s.legal_top_k) document.getElementById('legalTopK').value = s.legal_top_k;
+                if (s.legal_confidence !== undefined) document.getElementById('legalConfidence').value = s.legal_confidence;
+                if (s.university_top_k) document.getElementById('universityTopK').value = s.university_top_k;
+                if (s.university_confidence !== undefined) document.getElementById('universityConfidence').value = s.university_confidence;
+                if (s.university_bm25_weight !== undefined) document.getElementById('universityBM25Weight').value = s.university_bm25_weight;
+                if (s.university_dense_weight !== undefined) document.getElementById('universityFAISSWeight').value = s.university_dense_weight;
+                document.getElementById('cacheEnabled').checked = s.cache_enabled !== false;
+            } catch (_) {}
+        });
+
+        function saveBackendOverride() {
+            const val = (document.getElementById('backendBaseUrl').value || '').trim().replace(/\/+$/, '');
+            if (val) {
+                localStorage.setItem('udc_api_base', val);
+            } else {
+                localStorage.removeItem('udc_api_base');
+            }
+            window.UDC_CONFIG.API_BASE = val || '';
+            checkBackendHealth();
+            showAlert('Backend API endpoint saved!', 'success');
+        }
+
+        // Legal Settings Form
+        document.getElementById('legalSettingsForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (!validateForm(this)) return;
+            const topK = parseInt(document.getElementById('legalTopK').value, 10);
+            const conf = parseFloat(document.getElementById('legalConfidence').value);
+            const maxLen = parseInt(document.getElementById('legalMaxLength').value, 10);
+            localStorage.setItem('udc_legal_top_k', String(topK));
+            try {
+                await apiFetch('/api/settings', {
+                    method: 'POST',
+                    body: JSON.stringify({ legal_top_k: topK, legal_confidence: conf, legal_max_length: maxLen })
+                });
+                showAlert('Legal module settings saved cleanly!', 'success');
+            } catch (err) {
+                showAlert(`Failed: ${err.message}`, 'error');
+            }
         });
 
         // University Settings Form
-        document.getElementById('universitySettingsForm').addEventListener('submit', function(e) {
+        document.getElementById('universitySettingsForm').addEventListener('submit', async function(e) {
             e.preventDefault();
-            
-            if (!validateForm(this)) {
-                return;
-            }
-            
+            if (!validateForm(this)) return;
             const bm25 = parseFloat(document.getElementById('universityBM25Weight').value);
             const faiss = parseFloat(document.getElementById('universityFAISSWeight').value);
-            
-            if (Math.abs(bm25 + faiss - 1.0) > 0.01) {
-                showAlert('BM25 Weight + FAISS Weight must equal 1.0', 'error');
+            if (Math.abs(bm25 + faiss - 1.0) > 0.02) {
+                showAlert('BM25 Weight + Dense/FAISS Weight must equal 1.0', 'error');
                 return;
             }
-            
-            showLoading();
-            setTimeout(() => {
-                hideLoading();
-                showAlert('University module settings updated successfully!', 'success');
-            }, 1000);
+            const topK = parseInt(document.getElementById('universityTopK').value, 10);
+            const conf = parseFloat(document.getElementById('universityConfidence').value);
+            localStorage.setItem('udc_univ_top_k', String(topK));
+            try {
+                await apiFetch('/api/settings', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        university_top_k: topK,
+                        university_confidence: conf,
+                        university_bm25_weight: bm25,
+                        university_dense_weight: faiss
+                    })
+                });
+                showAlert('University hybrid retrieval weights saved!', 'success');
+            } catch (err) {
+                showAlert(`Failed: ${err.message}`, 'error');
+            }
         });
 
         // Performance Settings Form
-        document.getElementById('performanceSettingsForm').addEventListener('submit', function(e) {
+        document.getElementById('performanceSettingsForm').addEventListener('submit', async function(e) {
             e.preventDefault();
-            
-            if (!validateForm(this)) {
-                return;
+            if (!validateForm(this)) return;
+            const cacheEnabled = document.getElementById('cacheEnabled').checked;
+            try {
+                await apiFetch('/api/settings', {
+                    method: 'POST',
+                    body: JSON.stringify({ cache_enabled: cacheEnabled })
+                });
+                showAlert('Performance cache setting saved!', 'success');
+            } catch (err) {
+                showAlert(`Failed: ${err.message}`, 'error');
             }
-            
-            showLoading();
-            setTimeout(() => {
-                hideLoading();
-                showAlert('Performance settings updated successfully!', 'success');
-            }, 1000);
         });
 
-        function clearCache() {
-            if (!confirm('This will clear all cached responses. Continue?')) {
-                return;
-            }
-            
-            showLoading();
-            setTimeout(() => {
+        async function clearCache() {
+            showLoading('Clearing server query cache...');
+            try {
+                const res = await apiFetch('/api/cache/clear', { method: 'POST', body: '{}' });
+                showAlert(`Cleared ${res.cleared_entries} cached queries.`, 'success');
+            } catch (err) {
+                showAlert(`Failed: ${err.message}`, 'error');
+            } finally {
                 hideLoading();
-                showAlert('Response cache cleared successfully!', 'success');
-            }, 1500);
+            }
         }
 
-        function rebuildIndices() {
-            if (!confirm('This will rebuild search indices. This may take several minutes. Continue?')) {
-                return;
-            }
-            
-            showLoading();
-            setTimeout(() => {
+        async function rebuildIndices() {
+            showLoading('Rebuilding BM25 + TF-IDF search indices...');
+            try {
+                const res = await apiFetch('/api/indices/rebuild', { method: 'POST', body: '{}' });
+                showAlert(`Rebuilt indices cleanly (${res.legal_records} Legal + ${res.university_records} Campus QA).`, 'success');
+                checkBackendHealth();
+            } catch (err) {
+                showAlert(`Failed: ${err.message}`, 'error');
+            } finally {
                 hideLoading();
-                showAlert('Search indices rebuilt successfully!', 'success');
-            }, 3000);
+            }
         }
 
         function exportConfig() {
             const config = {
                 legal_module: {
-                    top_k: parseInt(document.getElementById('legalTopK').value),
+                    top_k: parseInt(document.getElementById('legalTopK').value, 10),
                     confidence_threshold: parseFloat(document.getElementById('legalConfidence').value),
-                    max_length: parseInt(document.getElementById('legalMaxLength').value)
+                    max_length: parseInt(document.getElementById('legalMaxLength').value, 10)
                 },
                 university_module: {
-                    top_k: parseInt(document.getElementById('universityTopK').value),
+                    top_k: parseInt(document.getElementById('universityTopK').value, 10),
                     confidence_threshold: parseFloat(document.getElementById('universityConfidence').value),
                     bm25_weight: parseFloat(document.getElementById('universityBM25Weight').value),
                     faiss_weight: parseFloat(document.getElementById('universityFAISSWeight').value)
                 },
                 performance: {
-                    batch_size: parseInt(document.getElementById('batchSize').value),
-                    max_concurrent: parseInt(document.getElementById('maxConcurrent').value),
-                    timeout: parseInt(document.getElementById('timeout').value),
                     cache_enabled: document.getElementById('cacheEnabled').checked
                 }
             };
-            
             const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
             a.download = 'udc_config.json';
             a.click();
-            
-            showAlert('Configuration exported successfully!', 'success');
+            window.URL.revokeObjectURL(url);
+            showAlert('Configuration exported cleanly!', 'success');
         }
 
-        function viewLogs() {
-            showAlert('Opening system logs in new window...', 'info');
+        async function viewLogs() {
+            const pre = document.getElementById('logsPanel');
+            try {
+                const data = await apiFetch('/api/logs', { method: 'GET', headers: {} });
+                const esc = await apiFetch('/api/university/escalations', { method: 'GET', headers: {} });
+                pre.textContent =
+                    '=== SERVER LOGS ===\n' +
+                    ((data.logs || []).join('\n') || 'No server events yet.') +
+                    '\n\n=== HITL ESCALATIONS ===\n' +
+                    ((esc.escalations || []).map(e => `[${e.timestamp}] (${e.confidence}) ${e.question}`).join('\n') || 'None triggered yet.');
+                pre.style.display = 'block';
+            } catch (err) {
+                showAlert(`Failed to fetch logs: ${err.message}`, 'error');
+            }
         }
     </script>
 </body>

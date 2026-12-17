@@ -56,21 +56,27 @@
                     <textarea 
                         id="campusQuestion" 
                         class="form-textarea" 
-                        placeholder="E.g., What are the library timings? How do I apply for hostel?"
+                        placeholder="E.g., What are the library timings? How can I access Wi-Fi support?"
                         required
                     ></textarea>
+                    <div class="chip-row">
+                        <button type="button" class="sample-chip" onclick="setCampusSample('Where is the Central Library and what are its timings?')">Library Timings</button>
+                        <button type="button" class="sample-chip" onclick="setCampusSample('How can I access Wi-Fi or IT support on campus?')">Wi-Fi &amp; ICTS</button>
+                        <button type="button" class="sample-chip" onclick="setCampusSample('When are the gym and playfields open?')">Sports &amp; Gym</button>
+                        <button type="button" class="sample-chip" onclick="setCampusSample('Can I get my personal bank loan statement from Student Council?')">Test Escalation (OOD)</button>
+                    </div>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" for="campusCategory">Category (Optional)</label>
                     <select id="campusCategory" class="form-select">
                         <option value="">All Categories</option>
-                        <option value="academic">Academic</option>
-                        <option value="hostel">Hostel & Facilities</option>
-                        <option value="admission">Admission</option>
-                        <option value="examination">Examination</option>
-                        <option value="fees">Fees & Finance</option>
-                        <option value="library">Library</option>
+                        <option value="IT Facilities & Support">IT Facilities &amp; Support</option>
+                        <option value="Library & Learning Resources">Library &amp; Learning Resources</option>
+                        <option value="Sports & Physical Education">Sports &amp; Physical Education</option>
+                        <option value="Student Council & Student Affairs">Student Council &amp; Student Affairs</option>
+                        <option value="Timetables & Calendars">Timetables &amp; Calendars</option>
+                        <option value="General Campus Information">General Campus Information</option>
                     </select>
                 </div>
 
@@ -88,7 +94,7 @@
                 <div id="confidenceMessage"></div>
             </div>
 
-            <table class="data-table">
+            <table class="data-table" id="campusResultsTable">
                 <thead>
                     <tr>
                         <th>Rank</th>
@@ -191,34 +197,34 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td>Academic</td>
-                        <td>145</td>
-                        <td>28.8%</td>
+                        <td>IT Facilities &amp; Support</td>
+                        <td>105</td>
+                        <td>20.9%</td>
                     </tr>
                     <tr>
-                        <td>Hostel & Facilities</td>
-                        <td>98</td>
-                        <td>19.5%</td>
+                        <td>Library &amp; Learning Resources</td>
+                        <td>103</td>
+                        <td>20.5%</td>
                     </tr>
                     <tr>
-                        <td>Admission</td>
-                        <td>87</td>
-                        <td>17.3%</td>
+                        <td>Sports &amp; Physical Education</td>
+                        <td>100</td>
+                        <td>19.9%</td>
                     </tr>
                     <tr>
-                        <td>Examination</td>
-                        <td>76</td>
-                        <td>15.1%</td>
+                        <td>Student Council &amp; Student Affairs</td>
+                        <td>97</td>
+                        <td>19.3%</td>
                     </tr>
                     <tr>
-                        <td>Fees & Finance</td>
-                        <td>56</td>
-                        <td>11.1%</td>
+                        <td>Timetables &amp; Calendars</td>
+                        <td>93</td>
+                        <td>18.5%</td>
                     </tr>
                     <tr>
-                        <td>Library</td>
-                        <td>41</td>
-                        <td>8.2%</td>
+                        <td>General Campus Information</td>
+                        <td>5</td>
+                        <td>1.0%</td>
                     </tr>
                 </tbody>
             </table>
@@ -230,74 +236,78 @@
         <p>&copy; 2026 Universal Digital Campus System. All rights reserved.</p>
     </footer>
 
+    <script src="config.js"></script>
     <script src="script.js"></script>
     <script>
-        function submitCampusQuery(event) {
-            event.preventDefault();
-            
-            const question = document.getElementById('campusQuestion').value;
-            const category = document.getElementById('campusCategory').value;
-            
-            // Show loading
-            showLoading();
-            
-            // Simulate API call (replace with actual API endpoint)
-            setTimeout(() => {
-                hideLoading();
-                
-                // Sample results (replace with actual API response)
-                const results = [
-                    {
-                        rank: 1,
-                        question: "What are the library timings?",
-                        answer: "The central library is open from 8:00 AM to 10:00 PM on weekdays and 9:00 AM to 6:00 PM on weekends.",
-                        category: "Library",
-                        confidence: 0.95
-                    },
-                    {
-                        rank: 2,
-                        question: "How can I access library resources online?",
-                        answer: "Students can access e-resources through the university portal using their student ID and password.",
-                        category: "Library",
-                        confidence: 0.88
-                    },
-                    {
-                        rank: 3,
-                        question: "What is the fine for late return of books?",
-                        answer: "The fine is Rs. 2 per day for regular books and Rs. 5 per day for reference books.",
-                        category: "Library",
-                        confidence: 0.82
-                    }
-                ];
-                
-                displayCampusResults(results);
-                
-                const avgConfidence = (results.reduce((sum, r) => sum + r.confidence, 0) / results.length * 100).toFixed(1);
-                document.getElementById('confidenceMessage').innerHTML = 
-                    `<strong>High Confidence Results</strong><br>Average relevance score: ${avgConfidence}%`;
-                
-                showAlert('Query processed successfully!', 'success');
-            }, 1500);
+        function setCampusSample(q) {
+            document.getElementById('campusQuestion').value = q;
         }
-        
+
+        async function submitCampusQuery(event) {
+            event.preventDefault();
+            const question = document.getElementById('campusQuestion').value.trim();
+            const category = document.getElementById('campusCategory').value;
+            if (!question) return;
+
+            showLoading('Running Hybrid BM25 + TF-IDF Campus Retrieval...');
+            try {
+                const savedTopK = parseInt(localStorage.getItem('udc_univ_top_k') || '5', 10);
+                const data = await apiFetch('/api/university/ask', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        question,
+                        category: category || null,
+                        top_k: isNaN(savedTopK) ? 5 : savedTopK
+                    })
+                });
+
+                const results = data.all_matches || [];
+                displayCampusResults(results);
+
+                const confBox = document.getElementById('confidenceInfo');
+                const confPct = (Number(data.confidence || 0) * 100).toFixed(1);
+                if (data.escalated) {
+                    confBox.className = 'alert alert-warning';
+                    document.getElementById('confidenceMessage').innerHTML =
+                        `<strong>HITL Escalation Triggered (Top Score: ${confPct}% &lt; ${(Number(data.threshold || 0.45) * 100).toFixed(0)}%)</strong><br>${escapeHtml(data.answer)}`;
+                } else {
+                    confBox.className = 'alert alert-success';
+                    document.getElementById('confidenceMessage').innerHTML =
+                        `<strong>Grounded Match (Confidence: ${confPct}% · ${data.latency_ms} ms)</strong><br>${escapeHtml(data.answer)}`;
+                }
+
+                showAlert(`Campus retrieval completed in ${data.latency_ms} ms.`, data.escalated ? 'warning' : 'success');
+            } catch (err) {
+                showAlert(`Campus API error: ${err.message}`, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
         function displayCampusResults(results) {
             const tbody = document.getElementById('campusResultsTableBody');
             tbody.innerHTML = '';
-            
+
+            if (!results.length) {
+                tbody.innerHTML = '<tr><td colspan="5">No close campus passages matched this query. Escalated to Student Affairs.</td></tr>';
+                document.getElementById('campusResultsSection').style.display = 'block';
+                return;
+            }
+
             results.forEach(result => {
                 const row = tbody.insertRow();
                 row.innerHTML = `
                     <td>${result.rank}</td>
-                    <td>${result.question}</td>
-                    <td>${result.answer}</td>
-                    <td>${result.category}</td>
-                    <td><span class="status-badge ${result.confidence > 0.85 ? 'success' : result.confidence > 0.7 ? 'warning' : 'error'}">${(result.confidence * 100).toFixed(1)}%</span></td>
+                    <td>${escapeHtml(result.question)}</td>
+                    <td>${escapeHtml(result.answer)}</td>
+                    <td>${escapeHtml(result.category)}</td>
+                    <td><span class="status-badge ${result.confidence >= 0.7 ? 'success' : result.confidence >= 0.45 ? 'warning' : 'error'}">${(result.confidence * 100).toFixed(1)}%</span></td>
                 `;
             });
-            
+
             document.getElementById('campusResultsSection').style.display = 'block';
         }
-        
+
         function clearCampusForm() {
             document.getElementById('campusQueryForm').reset();
             document.getElementById('campusResultsSection').style.display = 'none';

@@ -44,6 +44,46 @@ body {
     font-size: 14px;
 }
 
+.api-pill {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.25);
+    white-space: nowrap;
+}
+.api-online {
+    background-color: #1B5E20;
+    color: #E8F5E9;
+}
+.api-waking {
+    background-color: #E65100;
+    color: #FFF3E0;
+}
+.api-offline {
+    background-color: #B71C1C;
+    color: #FFEBEE;
+}
+
+.chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 15px;
+}
+.sample-chip {
+    background: #EEF3F8;
+    color: #0A3D62;
+    border: 1px solid #C5D3E0;
+    padding: 5px 11px;
+    font-size: 12px;
+    border-radius: 3px;
+    cursor: pointer;
+}
+.sample-chip:hover {
+    background: #DCE7F2;
+}
+
 /* Navigation */
 .navigation {
     background-color: #1B2A49;

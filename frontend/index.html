@@ -175,10 +175,31 @@
 
         <!-- Quick Actions -->
         <section class="content-section">
+            <h3>⚡ Live Unified Intent Router (Legal vs. Campus Support)</h3>
+            <p style="margin-bottom: 12px; color: #555; font-size: 14px;">Ask any question below — the Confluence 2026 Intent Router automatically routes your query to either the Legal Awareness RAG (9,763 IPC/IndicLegalQA pairs) or University Support Hybrid RAG (503 Amrita Amaravati FAQ pairs).</p>
+            <form id="unifiedRouterForm" onsubmit="submitUnifiedRoute(event)">
+                <div class="form-group">
+                    <textarea id="routerQuestion" class="form-textarea" placeholder="Try: What is Section 307 IPC? or Where is the Central Library?" required></textarea>
+                </div>
+                <div class="chip-row">
+                    <button type="button" class="sample-chip" onclick="setRouterQuery('What is Section 420 IPC?')">Section 420 IPC</button>
+                    <button type="button" class="sample-chip" onclick="setRouterQuery('Where is the Central Library and what are the timings?')">Library Timings</button>
+                    <button type="button" class="sample-chip" onclick="setRouterQuery('What is the punishment for attempt to murder under Section 307 IPC?')">Section 307 IPC</button>
+                    <button type="button" class="sample-chip" onclick="setRouterQuery('How can I contact ICTS Wi-Fi helpdesk on Amaravati campus?')">Campus Wi-Fi Help</button>
+                </div>
+                <button type="submit" class="btn-primary">Route &amp; Answer</button>
+            </form>
+            <div id="routerOutput" style="display: none; margin-top: 20px;"></div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="content-section">
             <h3>Quick Actions</h3>
             <div class="action-buttons">
+                <button class="btn-primary" onclick="window.location.href='legal-module.html'">Legal Module</button>
+                <button class="btn-primary" onclick="window.location.href='university-module.html'">University Module</button>
                 <button class="btn-primary" onclick="window.location.href='analysis.html'">View Analysis</button>
-                <button class="btn-primary" onclick="window.location.href='reports.html'">Generate Report</button>
+                <button class="btn-secondary" onclick="window.location.href='reports.html'">Generate Report</button>
                 <button class="btn-secondary" onclick="window.location.href='settings.html'">System Settings</button>
             </div>
         </section>
@@ -189,6 +210,66 @@
         <p>&copy; 2026 Universal Digital Campus System. All rights reserved.</p>
     </footer>
 
+    <script src="config.js"></script>
     <script src="script.js"></script>
+    <script>
+        function setRouterQuery(q) {
+            document.getElementById('routerQuestion').value = q;
+        }
+
+        async function submitUnifiedRoute(event) {
+            event.preventDefault();
+            const q = document.getElementById('routerQuestion').value.trim();
+            if (!q) return;
+            showLoading('Routing query & retrieving grounded citations...');
+            try {
+                const data = await apiFetch('/api/route', {
+                    method: 'POST',
+                    body: JSON.stringify({ question: q, top_k: 3 })
+                });
+                const modLabel = data.routed_module === 'legal' ? 'Legal Awareness Module' : 'University Support Module';
+                const r = data.result || {};
+                const matches = r.all_matches || [];
+                const topAns = data.routed_module === 'legal' ? (r.response || '') : (r.answer || '');
+                const escalated = Boolean(r.escalated);
+                const crim = Boolean(r.is_criminal_query);
+
+                let banner = `<div class="alert alert-success"><span>✓</span><div><strong>Routed to ${escapeHtml(modLabel)}</strong> · Routing Confidence: ${(data.routing_confidence * 100).toFixed(1)}% · Latency: ${data.latency_ms} ms</div></div>`;
+                if (crim) {
+                    banner += `<div class="alert alert-warning"><span>⚠</span><div>${escapeHtml(r.safety_disclaimer || 'Criminal law query detected. Consult a qualified advocate or dial 100.')}</div></div>`;
+                }
+                if (escalated) {
+                    banner += `<div class="alert alert-warning"><span>⚠</span><div><strong>Low-Confidence HITL Escalation:</strong> Routed to Student Affairs (studentaffairs@av.amrita.edu).</div></div>`;
+                }
+
+                const rowsHtml = matches.map(m => `
+                    <tr>
+                        <td>${m.rank}</td>
+                        <td>${escapeHtml(m.question)}</td>
+                        <td>${escapeHtml(m.answer)}</td>
+                        <td>${escapeHtml(m.category)}</td>
+                        <td><span class="status-badge ${m.confidence >= 0.7 ? 'success' : 'warning'}">${(m.confidence * 100).toFixed(1)}%</span></td>
+                    </tr>
+                `).join('');
+
+                const out = document.getElementById('routerOutput');
+                out.innerHTML = `
+                    ${banner}
+                    <div style="background: #F5F6FA; padding: 14px; border-left: 4px solid #0A3D62; margin-bottom: 15px;">
+                        <strong>Primary Grounded Answer:</strong><br>${escapeHtml(topAns)}
+                    </div>
+                    <table class="data-table">
+                        <thead><tr><th>Rank</th><th>Matched Prompt</th><th>Answer</th><th>Category</th><th>Score</th></tr></thead>
+                        <tbody>${rowsHtml || '<tr><td colspan="5">No close matches found above threshold.</td></tr>'}</tbody>
+                    </table>
+                `;
+                out.style.display = 'block';
+            } catch (err) {
+                showAlert(`Router request failed: ${err.message}`, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+    </script>
 </body>
 </html>

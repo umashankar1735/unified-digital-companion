@@ -54,6 +54,7 @@
                 <button class="btn-secondary" onclick="exportResults()">Export Results (JSON)</button>
                 <button class="btn-secondary" onclick="printPage()">Print Report</button>
             </div>
+            <div id="liveEvalOutput" style="display: none; margin-top: 20px;"></div>
         </section>
 
         <!-- Table 1: Comparison with State-of-the-Art -->
@@ -317,55 +318,62 @@
         <p>&copy; 2026 Universal Digital Campus System. All rights reserved.</p>
     </footer>
 
+    <script src="config.js"></script>
     <script src="script.js"></script>
     <script>
-        function runEvaluation() {
-            if (!confirm('This will run the complete evaluation process. It may take several minutes. Continue?')) {
-                return;
-            }
-            
-            showLoading();
-            
-            // Simulate evaluation (in production, call actual Python script)
-            setTimeout(() => {
+        async function runEvaluation() {
+            showLoading('Running live sampled RAG benchmark across 50 Legal + Campus queries...');
+            try {
+                const res = await apiFetch('/api/evaluate?sample_n=25', { method: 'POST', body: '{}' });
+                const out = document.getElementById('liveEvalOutput');
+                out.innerHTML = `
+                    <div class="alert alert-success">
+                        <span>✓</span>
+                        <div><strong>Live Evaluation Complete</strong> (${escapeHtml(res.evaluated_at)} · Total ${res.total_duration_ms} ms)</div>
+                    </div>
+                    <table class="data-table">
+                        <thead><tr><th>Domain</th><th>Sampled Queries</th><th>Recall@1</th><th>Recall@3</th><th>Avg Latency</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Legal Awareness RAG</strong></td>
+                                <td>${res.legal.samples}</td>
+                                <td><span class="status-badge success">${(res.legal.recall_at_1 * 100).toFixed(1)}%</span></td>
+                                <td><span class="status-badge success">${(res.legal.recall_at_3 * 100).toFixed(1)}%</span></td>
+                                <td>${res.legal.avg_latency_ms} ms</td>
+                            </tr>
+                            <tr>
+                                <td><strong>University Support RAG</strong></td>
+                                <td>${res.university.samples}</td>
+                                <td><span class="status-badge success">${(res.university.recall_at_1 * 100).toFixed(1)}%</span></td>
+                                <td><span class="status-badge success">${(res.university.recall_at_3 * 100).toFixed(1)}%</span></td>
+                                <td>${res.university.avg_latency_ms} ms</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                `;
+                out.style.display = 'block';
+                showAlert('Live evaluation completed cleanly!', 'success');
+            } catch (err) {
+                showAlert(`Evaluation error: ${err.message}`, 'error');
+            } finally {
                 hideLoading();
-                showAlert('Evaluation completed successfully! Results updated.', 'success');
-            }, 3000);
+            }
         }
-        
-        function exportResults() {
-            // In production, download actual JSON file
-            const data = {
-                "system_name": "UDC (Universal Digital Campus)",
-                "evaluation_date": "2026-01-27T15:14:33",
-                "legal_module": {
-                    "EM": 99.6,
-                    "F1": 99.7,
-                    "Grounding": 100.0,
-                    "Hallucination": 0.0
-                },
-                "university_module": {
-                    "EM": 66.5,
-                    "F1": 77.6,
-                    "Grounding": 100.0,
-                    "Hallucination": 0.0
-                },
-                "intent_routing": {
-                    "Accuracy": 94.1,
-                    "F1": 0.92,
-                    "Escalation": 6.2,
-                    "Latency": 0.53
-                }
-            };
-            
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'UDC_PAPER_METRICS.json';
-            a.click();
-            
-            showAlert('Results exported successfully!', 'success');
+
+        async function exportResults() {
+            try {
+                const data = await apiFetch('/api/metrics', { method: 'GET', headers: {} });
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'UDC_LIVE_METRICS.json';
+                a.click();
+                window.URL.revokeObjectURL(url);
+                showAlert('Live evaluation metrics JSON exported!', 'success');
+            } catch (err) {
+                showAlert(`Export failed: ${err.message}`, 'error');
+            }
         }
     </script>
 </body>

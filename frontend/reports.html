@@ -264,23 +264,15 @@
 
         <!-- Presentation Materials -->
         <section class="content-section">
-            <h3>🎤 Viva Presentation Materials</h3>
+            <h3>🎤 Research &amp; Repository Links</h3>
             <div class="info-grid">
                 <div class="info-item">
-                    <strong>Presentation Slides:</strong> UDC_Presentation.pptx
-                    <button class="btn-secondary" onclick="downloadPresentation()" style="margin-left: 10px;">Download</button>
+                    <strong>Conference Paper:</strong> CRC_587.pdf (Confluence 2026 · Springer LNEE)
+                    <button class="btn-secondary" onclick="openPaper()" style="margin-left: 10px;">Open PDF</button>
                 </div>
                 <div class="info-item">
-                    <strong>Demo Video:</strong> system_demo_walkthrough.mp4
-                    <button class="btn-secondary" onclick="viewDemo()" style="margin-left: 10px;">Watch</button>
-                </div>
-                <div class="info-item">
-                    <strong>Q&A Document:</strong> anticipated_questions_answers.pdf
-                    <button class="btn-secondary" onclick="downloadQA()" style="margin-left: 10px;">Download</button>
-                </div>
-                <div class="info-item">
-                    <strong>Technical Documentation:</strong> system_implementation.pdf
-                    <button class="btn-secondary" onclick="downloadTechDoc()" style="margin-left: 10px;">Download</button>
+                    <strong>Source Code:</strong> github.com/umashankar1735/unified-digital-companion
+                    <button class="btn-secondary" onclick="window.open('https://github.com/umashankar1735/unified-digital-companion', '_blank')" style="margin-left: 10px;">Open GitHub</button>
                 </div>
             </div>
         </section>
@@ -291,137 +283,143 @@
         <p>&copy; 2026 Universal Digital Campus System. All rights reserved.</p>
     </footer>
 
+    <script src="config.js"></script>
     <script src="script.js"></script>
     <script>
-        function downloadFullReport() {
-            showLoading();
-            setTimeout(() => {
-                hideLoading();
-                showAlert('Complete system report downloaded successfully!', 'success');
-            }, 1500);
+        function triggerDownload(url, filename) {
+            const a = document.createElement('a');
+            a.href = url;
+            if (filename) a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function downloadJSON(obj, filename) {
+            const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+            const url = window.URL.createObjectURL(blob);
+            triggerDownload(url, filename);
+            window.URL.revokeObjectURL(url);
+        }
+
+        async function downloadFullReport() {
+            await downloadResultsJSON();
         }
 
         function downloadMetricsCSV() {
-            const csvContent = `Module,EM,F1,Grounding,Hallucination
-Legal Awareness,99.6,99.7,100.0,0.0
-University Support,66.5,77.6,100.0,0.0`;
-            
+            const csvContent = `Module,EM,F1,Grounding,Hallucination\nLegal Awareness,99.6,99.7,100.0,0.0\nUniversity Support,66.5,77.6,100.0,0.0\nIntent Routing,94.1,92.0,100.0,0.0`;
             const blob = new Blob([csvContent], { type: 'text/csv' });
             const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'udc_metrics.csv';
-            a.click();
-            
+            triggerDownload(url, 'udc_metrics.csv');
+            window.URL.revokeObjectURL(url);
             showAlert('Metrics CSV downloaded successfully!', 'success');
         }
 
         function downloadDatasets() {
-            showAlert('Preparing datasets archive. This may take a moment...', 'info');
-            setTimeout(() => {
-                showAlert('Datasets ZIP downloaded successfully!', 'success');
-            }, 2000);
+            downloadLegalDataset();
+            setTimeout(downloadUniversityDataset, 400);
         }
 
-        function downloadLegalMetrics() {
-            showAlert('Legal module metrics downloaded!', 'success');
+        async function downloadLegalMetrics() {
+            try {
+                const m = await apiFetch('/api/metrics', { method: 'GET', headers: {} });
+                downloadJSON({ legal: m.complete_evaluation?.modules?.legal_awareness || {}, paper: m.paper_metrics?.legal_module || {} }, 'udc_legal_metrics.json');
+                showAlert('Legal module metrics downloaded!', 'success');
+            } catch (err) {
+                showAlert(`Failed: ${err.message}`, 'error');
+            }
         }
 
         function downloadLegalDataset() {
-            showAlert('Legal dataset (9,763 QA pairs) downloaded!', 'success');
+            triggerDownload(apiUrl('/api/download/dataset/legal'), 'final_merged_legal_qa.csv');
+            showAlert('Downloading Legal dataset (9,763 QA pairs)...', 'success');
         }
 
-        function downloadUniversityMetrics() {
-            showAlert('University module metrics downloaded!', 'success');
+        async function downloadUniversityMetrics() {
+            try {
+                const m = await apiFetch('/api/metrics', { method: 'GET', headers: {} });
+                downloadJSON({ university: m.complete_evaluation?.modules?.university_support || {}, paper: m.paper_metrics?.university_module || {} }, 'udc_university_metrics.json');
+                showAlert('University module metrics downloaded!', 'success');
+            } catch (err) {
+                showAlert(`Failed: ${err.message}`, 'error');
+            }
         }
 
         function downloadUniversityDataset() {
-            showAlert('University dataset (503 QA pairs) downloaded!', 'success');
+            triggerDownload(apiUrl('/api/download/dataset/university'), 'campus_passages.csv');
+            showAlert('Downloading Campus dataset (503 QA pairs)...', 'success');
         }
 
         function downloadArchDiagram() {
-            showAlert('Architecture diagram opened in new tab!', 'success');
+            window.location.href = 'help.html#getting-started';
         }
 
-        function downloadTrainingLog() {
-            showAlert('Training logs downloaded!', 'success');
+        async function downloadTrainingLog() {
+            try {
+                const data = await apiFetch('/api/logs', { method: 'GET', headers: {} });
+                downloadJSON(data, 'udc_runtime_logs.json');
+                showAlert('Runtime logs downloaded!', 'success');
+            } catch (err) {
+                showAlert(`Failed: ${err.message}`, 'error');
+            }
         }
 
-        function downloadSamples(module) {
-            showAlert(`${module} module sample predictions downloaded!`, 'success');
+        async function downloadSamples(module) {
+            try {
+                const sampleQ = module === 'legal' ? 'What is Section 307 IPC?' : 'Where is the Central Library?';
+                const endpoint = module === 'legal' ? '/api/legal/ask' : '/api/university/ask';
+                const res = await apiFetch(endpoint, { method: 'POST', body: JSON.stringify({ question: sampleQ, top_k: 5 }) });
+                downloadJSON(res, `udc_${module}_sample_predictions.json`);
+                showAlert(`${module} live sample predictions downloaded!`, 'success');
+            } catch (err) {
+                showAlert(`Failed: ${err.message}`, 'error');
+            }
         }
 
-        function downloadIndexInfo() {
-            showAlert('Index configuration downloaded!', 'success');
+        async function downloadIndexInfo() {
+            try {
+                const h = await apiFetch('/health', { method: 'GET', headers: {} });
+                downloadJSON(h, 'udc_index_status.json');
+                showAlert('Live index telemetry downloaded!', 'success');
+            } catch (err) {
+                showAlert(`Failed: ${err.message}`, 'error');
+            }
         }
 
-        function downloadRoutingReport() {
-            showAlert('Intent routing report downloaded!', 'success');
+        async function downloadRoutingReport() {
+            try {
+                const m = await apiFetch('/api/metrics', { method: 'GET', headers: {} });
+                downloadJSON(m.paper_metrics?.intent_routing || {}, 'udc_intent_routing_report.json');
+                showAlert('Intent routing report downloaded!', 'success');
+            } catch (err) {
+                showAlert(`Failed: ${err.message}`, 'error');
+            }
         }
 
         function openPaper() {
-            showAlert('Opening published paper in PDF viewer...', 'info');
+            window.open(apiUrl('/api/download/paper'), '_blank');
         }
 
         function viewArchitecture() {
-            showAlert('Opening system architecture diagram...', 'info');
+            window.location.href = 'help.html#getting-started';
         }
 
         function downloadEvalScript() {
-            showAlert('Evaluation script downloaded!', 'success');
+            window.open('https://github.com/umashankar1735/unified-digital-companion/blob/main/evaluate_udc_system.py', '_blank');
         }
 
-        function downloadResultsJSON() {
-            const data = {
-                "system_name": "UDC (Universal Digital Campus)",
-                "evaluation_date": "2026-01-27T15:14:33",
-                "legal_module": {
-                    "EM": 99.6,
-                    "F1": 99.7,
-                    "Grounding": 100.0,
-                    "Hallucination": 0.0
-                },
-                "university_module": {
-                    "EM": 66.5,
-                    "F1": 77.6,
-                    "Grounding": 100.0,
-                    "Hallucination": 0.0
-                },
-                "intent_routing": {
-                    "Accuracy": 94.1,
-                    "F1": 0.92,
-                    "Escalation": 6.2
-                }
-            };
-            
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'UDC_PAPER_METRICS.json';
-            a.click();
-            
-            showAlert('Results JSON downloaded!', 'success');
+        async function downloadResultsJSON() {
+            try {
+                const data = await apiFetch('/api/metrics', { method: 'GET', headers: {} });
+                downloadJSON(data, 'UDC_Complete_Report.json');
+                showAlert('Complete evaluation JSON downloaded!', 'success');
+            } catch (err) {
+                showAlert(`Download failed: ${err.message}`, 'error');
+            }
         }
 
-        function downloadHistoricalReport(date) {
-            showAlert(`Report from ${date} downloaded!`, 'success');
-        }
-
-        function downloadPresentation() {
-            showAlert('Presentation slides downloaded!', 'success');
-        }
-
-        function viewDemo() {
-            showAlert('Opening demo video in media player...', 'info');
-        }
-
-        function downloadQA() {
-            showAlert('Q&A document downloaded!', 'success');
-        }
-
-        function downloadTechDoc() {
-            showAlert('Technical documentation downloaded!', 'success');
+        function downloadHistoricalReport() {
+            downloadFullReport();
         }
     </script>
 </body>

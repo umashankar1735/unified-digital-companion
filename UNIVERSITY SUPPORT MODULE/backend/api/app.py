@@ -1,6 +1,7 @@
 # api/app.py
 import logging
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from scripts._utils import hybrid_retrieve, compute_confidence
 from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
@@ -43,6 +44,13 @@ tokenizer = AutoTokenizer.from_pretrained(model_name)
 model = AutoModelForSeq2SeqLM.from_pretrained(model_name)
 
 app = FastAPI(title="Campus Companion Backend")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class Query(BaseModel):
     question: str

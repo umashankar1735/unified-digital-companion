@@ -99,25 +99,75 @@ Verified Answer with Statutory Citation
 
 ---
 
+## 📂 Project Structure
+
+```text
+unified-digital-companion/
+├── server/
+│   ├── __init__.py
+│   ├── app.py                   # Unified FastAPI REST API + Static Frontend server
+│   └── udc_engine.py            # Memory-safe Hybrid BM25 + TF-IDF RAG & Intent Router
+├── frontend/
+│   ├── index.html               # Dashboard + Live Unified Intent Router UI
+│   ├── legal-module.html        # Legal Awareness query workbench
+│   ├── university-module.html   # Campus Support Hybrid RAG + HITL escalation UI
+│   ├── analysis.html            # Confluence 2026 benchmarks + Live Evaluation runner
+│   ├── reports.html             # Real CSV / JSON / Paper PDF downloads
+│   ├── settings.html            # Runtime retrieval tuning & API override settings
+│   ├── help.html                # Architecture diagram & documentation
+│   ├── config.js                # Same-origin / Render API auto-detection
+│   ├── script.js                # Shared fetch(), health check & UI helpers
+│   └── styles.css               # Enterprise responsive styling
+├── LEGAL AWARENESS MODULE/      # Legal QA training scripts, Flask API & corpora (9,763 QA)
+├── UNIVERSITY SUPPORT MODULE/   # Campus T5 + FAISS + BM25 training pipeline & corpus (503 QA)
+├── Papers/CRC_587.pdf           # Confluence 2026 Springer LNEE paper
+├── render.yaml                  # Free-tier Render Web Service manifest
+├── netlify.toml                 # Netlify static frontend deployment manifest
+├── requirements.txt             # Lightweight production backend dependencies
+└── evaluate_udc_system.py       # Offline full-benchmark evaluation script
+```
+
+---
+
+## 🔌 Unified API Endpoints (`server/app.py`)
+
+| Endpoint | Method | Purpose |
+| :--- | :--- | :--- |
+| `/health` | `GET` | Service status, live corpus counts (`9,763` + `503`), cache & escalation counts |
+| `/api/route` | `POST` | Intent Router classifying Legal vs. Campus queries & returning grounded RAG output |
+| `/api/legal/ask` & `/api/v1/ask` | `POST` | Legal Awareness RAG with category filters, IPC section boost & criminal disclaimer |
+| `/api/university/ask` & `/ask` | `POST` | Hybrid Campus RAG (BM25 + TF-IDF) with HITL escalation gate (`< 0.45`) |
+| `/api/university/escalations` | `GET` | Inspect logged low-confidence campus escalations |
+| `/api/metrics` & `/api/evaluate` | `GET` / `POST` | Paper benchmark JSON + live retrieval recall & latency test runner |
+| `/api/download/dataset/{module}` | `GET` | Download verified Legal or Campus CSV dataset |
+| `/api/download/paper` | `GET` | Serve conference paper (`Papers/CRC_587.pdf`) |
+
+---
+
 ## 🚀 Quickstart
 
-### 1. Legal Awareness Backend (Flask)
+### 1. Unified Full-Stack Server (Backend API + Multi-Page UI — Port `8000`)
 ```bash
-cd "LEGAL AWARENESS MODULE/legal-awareness-backend"
-python3 -m venv venv && source venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python run_pipeline.py
+uvicorn server.app:app --host 0.0.0.0 --port 8000
+# Open http://localhost:8000
 ```
 
-### 2. University Support Backend (FastAPI)
+### 2. Cloud Deployment (Free Tier)
+- **Render Web Service (`render.yaml`):** Serves both API and `frontend/` at `/` cleanly inside Render's `512 MB` free tier (`~133 MB` peak engine memory).
+- **Netlify Static UI (`netlify.toml`) + Render Backend:** Publish `frontend/` directly on Netlify CDN while `frontend/config.js` routes API calls to your Render backend URL.
+
+### 3. Standalone Research Modules
 ```bash
-cd "UNIVERSITY SUPPORT MODULE/backend"
-python3 -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --host 0.0.0.0 --port 8000
+# Legal Awareness API (Flask — Port 5000)
+cd "LEGAL AWARENESS MODULE/legal-awareness-backend" && python src/app.py
+
+# University Support API (FastAPI — Port 8000)
+cd "UNIVERSITY SUPPORT MODULE/backend" && uvicorn api.app:app --host 0.0.0.0 --port 8000
 ```
 
-### 3. Evaluation Suite
+### 4. Full Offline Benchmark Evaluation
 ```bash
 python evaluate_udc_system.py
 ```
