@@ -1,10 +1,12 @@
 # Unified Digital Companion (UDC)
 ### *A Scalable AI Framework for Legal Awareness and Contextual Public Support*
 
+[![Live Demo](https://img.shields.io/badge/Live%20App-Render-46E3B7?style=for-the-badge&logo=render&logoColor=0A3D62)](https://unified-digital-companion.onrender.com/)
 [![Accepted at Confluence 2026](https://img.shields.io/badge/Publication-Confluence_2026_(Springer_LNEE)-0ea5e9?style=for-the-badge&logo=springer)](Papers/CRC_587.pdf)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald?style=for-the-badge)](LICENSE)
 
+> 🌐 **Live Web App:** [unified-digital-companion.onrender.com](https://unified-digital-companion.onrender.com/)  
 > **Accepted for publication at the 15th International Conference on Cloud Computing, Data Science & Engineering (Confluence 2026), to be published in *Lecture Notes in Electrical Engineering (LNEE)* by Springer Nature.**
 
 ---
