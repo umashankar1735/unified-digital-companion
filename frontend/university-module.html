@@ -94,24 +94,27 @@
                 <div id="confidenceMessage"></div>
             </div>
 
-            <table class="data-table" id="campusResultsTable">
-                <thead>
-                    <tr>
-                        <th>Rank</th>
-                        <th>Question</th>
-                        <th>Answer</th>
-                        <th>Category</th>
-                        <th>Relevance</th>
-                    </tr>
-                </thead>
-                <tbody id="campusResultsTableBody">
-                    <!-- Results will be inserted here -->
-                </tbody>
-            </table>
+            <details id="campusMatchesDetails" style="margin-top: 12px;">
+                <summary id="campusMatchesSummary" style="cursor: pointer; font-weight: 500; color: #0A3D62; padding: 8px 0;">View Supporting Campus Passages</summary>
+                <table class="data-table" id="campusResultsTable" style="margin-top: 10px;">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Question</th>
+                            <th>Answer</th>
+                            <th>Category</th>
+                            <th>Relevance</th>
+                        </tr>
+                    </thead>
+                    <tbody id="campusResultsTableBody">
+                        <!-- Results will be inserted here -->
+                    </tbody>
+                </table>
 
-            <div class="action-buttons" style="margin-top: 20px;">
-                <button class="btn-secondary" onclick="exportTableToCSV('campusResultsTable', 'campus_results.csv')">Export Results</button>
-            </div>
+                <div class="action-buttons" style="margin-top: 15px;">
+                    <button class="btn-secondary" onclick="exportTableToCSV('campusResultsTable', 'campus_results.csv')">Export Results</button>
+                </div>
+            </details>
         </section>
 
         <!-- Module Statistics -->
@@ -285,8 +288,12 @@
         }
 
         function displayCampusResults(results) {
+            const detailsEl = document.getElementById('campusMatchesDetails');
+            const summaryEl = document.getElementById('campusMatchesSummary');
             const tbody = document.getElementById('campusResultsTableBody');
             tbody.innerHTML = '';
+            if (detailsEl) detailsEl.open = false;
+            if (summaryEl) summaryEl.textContent = `View Supporting Campus Passages (${results.length})`;
 
             if (!results.length) {
                 tbody.innerHTML = '<tr><td colspan="5">No close campus passages matched this query. Escalated to Student Affairs.</td></tr>';

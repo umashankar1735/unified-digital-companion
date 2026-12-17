@@ -97,20 +97,25 @@
                 </div>
             </div>
 
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Rank</th>
-                        <th>Question Match</th>
-                        <th>Answer</th>
-                        <th>Category</th>
-                        <th>Confidence</th>
-                    </tr>
-                </thead>
-                <tbody id="resultsTableBody">
-                    <!-- Results will be inserted here -->
-                </tbody>
-            </table>
+            <div id="legalPrimaryAnswer" style="background: #F5F6FA; padding: 18px 20px; border-left: 4px solid #0A3D62; margin-bottom: 16px; border-radius: 2px;"></div>
+
+            <details id="legalMatchesDetails" style="margin-top: 12px;">
+                <summary id="legalMatchesSummary" style="cursor: pointer; font-weight: 500; color: #0A3D62; padding: 8px 0;">View Supporting Grounded Matches</summary>
+                <table class="data-table" style="margin-top: 10px;">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Question Match</th>
+                            <th>Answer</th>
+                            <th>Category</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsTableBody">
+                        <!-- Results will be inserted here -->
+                    </tbody>
+                </table>
+            </details>
         </section>
 
         <!-- Module Statistics -->
@@ -216,8 +221,8 @@
                     warnEl.style.display = 'none';
                 }
 
-                displayResults(data.all_matches || []);
-                showAlert(`Retrieved ${(data.all_matches || []).length} grounded matches in ${data.latency_ms} ms.`, 'success');
+                displayResults(data);
+                showAlert(`Answer retrieved in ${data.latency_ms} ms.`, 'success');
             } catch (err) {
                 showAlert(`Legal API error: ${err.message}`, 'error');
             } finally {
@@ -225,16 +230,40 @@
             }
         }
 
-        function displayResults(results) {
+        function displayResults(data) {
+            const results = data.all_matches || [];
+            const best = data.best_match || results[0];
+            const primaryEl = document.getElementById('legalPrimaryAnswer');
+            const summaryEl = document.getElementById('legalMatchesSummary');
+            const detailsEl = document.getElementById('legalMatchesDetails');
             const tbody = document.getElementById('resultsTableBody');
             tbody.innerHTML = '';
+            if (detailsEl) detailsEl.open = false;
 
-            if (!results.length) {
-                tbody.innerHTML = '<tr><td colspan="5">No matching statutory or case law records found. Try broader keywords.</td></tr>';
+            if (!best && !results.length) {
+                primaryEl.innerHTML = '<strong>Answer:</strong><br>No grounded legal passage matched your query. Try rephrasing with clearer statutory terms.';
+                summaryEl.textContent = 'View Supporting Grounded Matches (0)';
                 document.getElementById('resultsSection').style.display = 'block';
                 return;
             }
 
+            const confPct = best ? (Number(best.confidence) * 100).toFixed(1) : '0.0';
+            primaryEl.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                    <strong style="color:#0A3D62; font-size:15px;">Grounded Legal Answer</strong>
+                    <div>
+                        <span class="status-badge ${Number(best?.confidence || 0) >= 0.75 ? 'success' : 'warning'}">${confPct}% Confidence</span>
+                    </div>
+                </div>
+                <p style="font-size:15px; line-height:1.7; color:#1B2A49; margin-bottom:10px;">${escapeHtml(data.response || best?.answer || '')}</p>
+                <div style="font-size:12px; color:#555;">
+                    <strong>Category:</strong> ${escapeHtml(best?.category || 'General Legal')} &nbsp;|&nbsp;
+                    <strong>Source:</strong> ${escapeHtml(best?.source || 'Corpus')} &nbsp;|&nbsp;
+                    <strong>Matched Prompt:</strong> ${escapeHtml(best?.question || '')}
+                </div>
+            `;
+
+            summaryEl.textContent = `View Supporting Grounded Matches (${results.length})`;
             results.forEach(result => {
                 const row = tbody.insertRow();
                 row.innerHTML = `
