@@ -23,6 +23,7 @@ from pydantic import BaseModel, Field
 
 from server.udc_engine import (
     LEGAL_CSV,
+    LEGAL_EXT_CSV,
     PAPER_PDF,
     ROOT_DIR,
     UNIV_CSV,
@@ -227,6 +228,8 @@ def download_dataset(module: str):
     key = module.strip().lower()
     if key == "legal" and LEGAL_CSV.exists():
         return FileResponse(str(LEGAL_CSV), media_type="text/csv", filename="final_merged_legal_qa.csv")
+    if key in ("legal-10k", "statutes", "bns") and LEGAL_EXT_CSV.exists():
+        return FileResponse(str(LEGAL_EXT_CSV), media_type="application/gzip", filename="indian_statutory_legal_qa_10k.csv.gz")
     if key in ("university", "campus") and UNIV_CSV.exists():
         return FileResponse(str(UNIV_CSV), media_type="text/csv", filename="campus_passages.csv")
     raise HTTPException(status_code=404, detail=f"Dataset '{module}' not found")

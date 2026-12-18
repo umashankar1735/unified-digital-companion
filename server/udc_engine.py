@@ -9,6 +9,7 @@ while preserving zero-hallucination grounded citations and confidence escalation
 
 from __future__ import annotations
 
+import gc
 import json
 import re
 import time
@@ -19,12 +20,12 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
-from rank_bm25 import BM25Okapi
-from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 LEGAL_CSV = ROOT_DIR / "LEGAL AWARENESS MODULE" / "legal-awareness-backend" / "data" / "final_merged_legal_qa.csv"
+LEGAL_EXT_CSV = ROOT_DIR / "LEGAL AWARENESS MODULE" / "legal-awareness-backend" / "data" / "indian_statutory_legal_qa_10k.csv.gz"
 UNIV_CSV = ROOT_DIR / "UNIVERSITY SUPPORT MODULE" / "backend" / "data" / "passages.csv"
 PAPER_METRICS_JSON = ROOT_DIR / "UDC_PAPER_METRICS.json"
 COMPLETE_EVAL_JSON = ROOT_DIR / "UDC_COMPLETE_EVALUATION_RESULTS.json"
@@ -32,6 +33,7 @@ PAPER_PDF = ROOT_DIR / "Papers" / "CRC_587.pdf"
 
 TOKEN_RE = re.compile(r"[a-z0-9]+")
 SECTION_RE = re.compile(r"(?:section|sec\.?|s\.?)\s*(\d+[a-z]?)", re.IGNORECASE)
+ARTICLE_RE = re.compile(r"\barticle\s*(\d+[a-z]?)\b", re.IGNORECASE)
 STATUTE_REF_RE = re.compile(
     r"\b(?:Sections?|Articles?|Sec\.?)\s+\d+[A-Za-z0-9()/\-]*(?:\s*(?:,|and|&|/)\s*\d+[A-Za-z0-9()/\-]*)*(?:\s+of\s+(?:the\s+)?(?:IPC|CrPC|CPC|BNS|BNSS|BSA|Constitution|NI\s+Act|NDPS\s+Act|IT\s+Act|POCSO\s+Act|DV\s+Act|Arbitration\s+Act))?",
     re.IGNORECASE,
@@ -385,6 +387,36 @@ def _safe_str(val: Any) -> str:
     return str(val).strip()
 
 
+class SparseBM25:
+    """Memory-efficient vectorized Okapi BM25 backed by a float32 CSR sparse matrix."""
+
+    def __init__(self, texts: pd.Series, max_features: int = 35000, k1: float = 1.5, b: float = 0.75) -> None:
+        self.vectorizer = CountVectorizer(
+            lowercase=True,
+            token_pattern=r"[a-z0-9]+",
+            max_features=max_features,
+            dtype=np.float32,
+        )
+        tf = self.vectorizer.fit_transform(texts).tocsr()
+        n_docs = tf.shape[0]
+        doc_len = np.asarray(tf.sum(axis=1)).ravel().astype(np.float32)
+        avgdl = float(doc_len.mean()) if n_docs > 0 and doc_len.mean() > 0 else 1.0
+        df = np.bincount(tf.indices, minlength=tf.shape[1]).astype(np.float32)
+        idf = np.log((n_docs - df + 0.5) / (df + 0.5) + 1.0).astype(np.float32)
+
+        row_norm = k1 * (1.0 - b + b * (doc_len / avgdl))
+        row_ids = np.repeat(np.arange(n_docs, dtype=np.int32), np.diff(tf.indptr))
+        vals = tf.data
+        tf.data = ((vals * (k1 + 1.0)) / (vals + row_norm[row_ids]) * idf[tf.indices]).astype(np.float32)
+        self.matrix = tf
+
+    def get_scores(self, query: str) -> np.ndarray:
+        q_vec = self.vectorizer.transform([query or ""])
+        if q_vec.nnz == 0:
+            return np.zeros(self.matrix.shape[0], dtype=np.float32)
+        return (self.matrix @ q_vec.T).toarray().ravel()
+
+
 class UDCEngine:
     """Thread-safe lightweight hybrid RAG engine for Legal & Campus domains."""
 
@@ -406,12 +438,12 @@ class UDCEngine:
         self.legal_df: pd.DataFrame = pd.DataFrame()
         self.legal_vectorizer: Optional[TfidfVectorizer] = None
         self.legal_matrix = None
-        self.legal_bm25: Optional[BM25Okapi] = None
+        self.legal_bm25: Optional[SparseBM25] = None
 
         self.univ_df: pd.DataFrame = pd.DataFrame()
         self.univ_vectorizer: Optional[TfidfVectorizer] = None
         self.univ_matrix = None
-        self.univ_bm25: Optional[BM25Okapi] = None
+        self.univ_bm25: Optional[SparseBM25] = None
 
         self.loaded_at: str = ""
         self.load_indices()
@@ -424,10 +456,11 @@ class UDCEngine:
         t0 = time.perf_counter()
         self._cache.clear()
 
-        # 1) Load Legal Corpus (9,763 CSV QA pairs + 14 verified Indian Statutory/Action references)
-        legal_df = pd.read_csv(LEGAL_CSV)
-        supp_df = pd.DataFrame(STATUTORY_SUPPLEMENTS)
-        legal_df = pd.concat([supp_df, legal_df], ignore_index=True)
+        # 1) Load Legal Corpus (9,763 base QA + 16 action guides + 10,000 curated Indian statutory QA)
+        frames = [pd.DataFrame(STATUTORY_SUPPLEMENTS), pd.read_csv(LEGAL_CSV)]
+        if LEGAL_EXT_CSV.exists():
+            frames.append(pd.read_csv(LEGAL_EXT_CSV, compression="gzip"))
+        legal_df = pd.concat(frames, ignore_index=True)
         for col in ("question", "answer", "category", "keywords", "source"):
             if col not in legal_df.columns:
                 legal_df[col] = ""
@@ -435,24 +468,27 @@ class UDCEngine:
         if "requires_safety_response" not in legal_df.columns:
             legal_df["requires_safety_response"] = False
         legal_df["requires_safety_response"] = legal_df["requires_safety_response"].fillna(False).astype(bool)
-        legal_df["search_text"] = (
+        search_series = (
             legal_df["question"]
             + " "
             + legal_df["keywords"]
             + " "
             + legal_df["source"]
             + " "
-            + legal_df["answer"].str.slice(0, 650)
+            + legal_df["answer"].str.slice(0, 480)
         )
-        self.legal_df = legal_df
+        self.legal_df = legal_df[["question", "answer", "category", "keywords", "source", "requires_safety_response"]].copy()
         self.legal_vectorizer = TfidfVectorizer(
             ngram_range=(1, 2),
             stop_words="english",
             sublinear_tf=True,
             max_features=35000,
+            dtype=np.float32,
         )
-        self.legal_matrix = self.legal_vectorizer.fit_transform(legal_df["search_text"])
-        self.legal_bm25 = BM25Okapi([tokenize(t) for t in legal_df["search_text"]])
+        self.legal_matrix = self.legal_vectorizer.fit_transform(search_series)
+        self.legal_bm25 = SparseBM25(search_series, max_features=35000)
+        del search_series, frames
+        gc.collect()
 
         # 2) Load University Campus Corpus (503 QA pairs)
         univ_df = pd.read_csv(UNIV_CSV)
@@ -476,9 +512,10 @@ class UDCEngine:
             stop_words="english",
             sublinear_tf=True,
             max_features=12000,
+            dtype=np.float32,
         )
         self.univ_matrix = self.univ_vectorizer.fit_transform(univ_df["search_text"])
-        self.univ_bm25 = BM25Okapi([tokenize(t) for t in univ_df["search_text"]])
+        self.univ_bm25 = SparseBM25(univ_df["search_text"], max_features=12000)
 
         elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
         self.loaded_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
@@ -591,17 +628,20 @@ class UDCEngine:
         src_l = best.get("source", "").lower().strip()
         is_action = self._is_action_query(query)
 
-        # Extract distinct statutory references cited across supporting matches
-        cited_refs: List[str] = []
-        for m in matches:
-            for ref in STATUTE_REF_RE.findall(f"{m.get('question', '')} {m.get('answer', '')}"):
-                clean_ref = re.sub(r"\s+", " ", ref).strip(" ,.")
-                if clean_ref and clean_ref not in cited_refs:
-                    cited_refs.append(clean_ref)
-                if len(cited_refs) >= 4:
-                    break
-            if len(cited_refs) >= 4:
-                break
+        # Extract distinct statutory references cited across supporting matches cleanly
+        def _collect_refs(subset: List[Dict[str, Any]]) -> List[str]:
+            refs: List[str] = []
+            seen_norm = set()
+            for m in subset:
+                for ref in STATUTE_REF_RE.findall(f"{m.get('question', '')} {m.get('answer', '')}"):
+                    clean_ref = re.sub(r"\s+", " ", ref).strip(" ,.")
+                    norm_key = clean_ref.lower().rstrip("s")
+                    if clean_ref and norm_key not in seen_norm:
+                        seen_norm.add(norm_key)
+                        refs.append(clean_ref)
+                    if len(refs) >= 4:
+                        return refs
+            return refs
 
         # Case A: Statutory guide or verified procedural QA leads directly
         if src_l not in ("indic", "ace", ""):
@@ -609,12 +649,15 @@ class UDCEngine:
             # Format single-digit numbered steps cleanly onto separate lines
             core = re.sub(r"\s+([1-9]\)\s+)", r"\n\1", core)
             indic_cases = [m for m in matches[1:] if m.get("source", "").lower().strip() == "indic"]
-            if indic_cases and cited_refs:
+            supporting_refs = _collect_refs(indic_cases if indic_cases else matches[1:])
+            if indic_cases and supporting_refs:
                 core += (
-                    f"\n\nRelevant Statutes in Retrieved Precedents: {', '.join(cited_refs)} "
-                    "(see Supporting Corpus Matches below for Supreme Court & High Court examples)."
+                    f"\n\nRelated Statutes in Supporting Case Precedents: {', '.join(supporting_refs)} "
+                    "(see Supporting Corpus Matches below)."
                 )
             return core
+
+        cited_refs = _collect_refs(matches)
 
         # Case B: Specific judgment / named litigant requested by user
         if self._is_named_case_query(query, best.get("question", "")):
@@ -660,7 +703,7 @@ class UDCEngine:
         # Compute TF-IDF cosine + BM25 hybrid scores
         q_vec = self.legal_vectorizer.transform([q_clean])
         tfidf_scores = cosine_similarity(q_vec, self.legal_matrix).ravel()
-        bm25_raw = self.legal_bm25.get_scores(tokenize(q_clean))
+        bm25_raw = self.legal_bm25.get_scores(q_clean)
         bm25_norm = np.where(bm25_raw > 0, bm25_raw / (bm25_raw + 8.0), 0.0)
 
         scores = 0.65 * tfidf_scores + 0.35 * bm25_norm
@@ -670,17 +713,19 @@ class UDCEngine:
         is_ace = src_col == "ace"
         scores = np.where(is_ace.to_numpy(), np.maximum(0.0, scores - 0.25), scores)
 
-        # Prioritize statutory & procedural knowledge only when the query's actual topic overlaps
+        # Tiered statutory priority boost when query asks general/citizen legal topics
         ql = q_clean.lower()
-        is_stat_or_proc = ~src_col.isin(["indic", "ace", ""])
+        guide_sources = {s["source"].lower().strip() for s in STATUTORY_SUPPLEMENTS} | {"procedural"}
+        is_citizen_guide = src_col.isin(guide_sources) | src_col.str.match(r"^section \d+[a-z]? ipc$")
+        is_modern_statute = (~src_col.isin(["indic", "ace", ""])) & (~is_citizen_guide)
         looks_specific_case = any(m in ql for m in (" vs ", " vs.", " v. ", "petitioner", "respondent", "appellant"))
         glue_words = {
             "what", "when", "where", "which", "who", "how", "why", "the", "for", "and",
             "with", "that", "this", "from", "into", "about", "under", "case", "cases",
-            "law", "legal", "act", "section", "sections", "ipc", "bns", "crpc", "bnss",
-            "india", "indian", "court", "high", "supreme", "state", "punishment",
-            "someone", "help", "should", "does", "penalty", "claim", "can", "get",
-            "give", "please", "tell", "need", "rights",
+            "law", "legal", "act", "section", "sections", "article", "articles",
+            "ipc", "bns", "crpc", "bnss", "bsa", "india", "indian", "court", "high",
+            "supreme", "state", "punishment", "someone", "help", "should", "does",
+            "penalty", "claim", "can", "get", "give", "please", "tell", "need", "rights",
         }
         topic_toks = [t for t in tokenize(q_clean) if len(t) >= 3 and t not in glue_words]
         if not looks_specific_case and topic_toks:
@@ -690,26 +735,40 @@ class UDCEngine:
                 | self.legal_df["question"].str.lower().str.contains(rf"\b(?:{topic_rx})\b", regex=True)
             ).to_numpy()
             scores = np.where(
-                is_stat_or_proc.to_numpy() & kw_hit & (scores > 0.08),
-                scores + 0.24,
+                is_citizen_guide.to_numpy() & kw_hit & (scores > 0.08),
+                scores + 0.22,
+                scores,
+            )
+            scores = np.where(
+                is_modern_statute.to_numpy() & kw_hit & (scores > 0.10),
+                scores + 0.08,
                 scores,
             )
 
-        # Boost exact IPC / statute section numbers if mentioned
+        # Boost exact IPC/BNS/BNSS/BSA section numbers and Constitutional articles
         sections = SECTION_RE.findall(q_clean)
-        if not sections:
+        if not sections and not ARTICLE_RE.search(q_clean):
             sections = re.findall(r"\b(\d{2,3}[a-zA-Z]?)\b", q_clean)
         if sections:
             sec_pattern = "|".join(re.escape(s.lower()) for s in sections)
             kw_lower = self.legal_df["keywords"].str.lower()
             q_lower_col = self.legal_df["question"].str.lower()
             sec_match = (
-                src_col.str.contains(rf"\b(?:section\s*)?(?:{sec_pattern})\b", regex=True)
+                src_col.str.contains(rf"\b(?:section|sec\.?)?\s*(?:{sec_pattern})\b", regex=True)
                 | kw_lower.str.contains(rf"\b(?:{sec_pattern})\b", regex=True)
-                | q_lower_col.str.contains(rf"\b(?:section\s*)?(?:{sec_pattern})\b", regex=True)
+                | q_lower_col.str.contains(rf"\b(?:section|sec\.?)?\s*(?:{sec_pattern})\b", regex=True)
                 | self.legal_df["answer"].str.lower().str.contains(rf"\bsection\s*(?:{sec_pattern})\b", regex=True)
             ).to_numpy()
             scores = scores + np.where(sec_match, 0.35, 0.0)
+
+        articles = ARTICLE_RE.findall(q_clean)
+        if articles:
+            art_pattern = "|".join(re.escape(a.lower()) for a in articles)
+            art_match = (
+                self.legal_df["keywords"].str.lower().str.contains(rf"\barticle\s*(?:{art_pattern})\b", regex=True)
+                | self.legal_df["question"].str.lower().str.contains(rf"\barticle\s*(?:{art_pattern})\b", regex=True)
+            ).to_numpy()
+            scores = scores + np.where(art_match, 0.35, 0.0)
 
         mask = self._filter_legal_mask(category)
         if mask is not None and np.any(mask):
@@ -818,7 +877,7 @@ class UDCEngine:
 
         q_vec = self.univ_vectorizer.transform([q_clean])
         dense_sim = cosine_similarity(q_vec, self.univ_matrix).ravel()
-        bm25_raw = self.univ_bm25.get_scores(tokenize(q_clean))
+        bm25_raw = self.univ_bm25.get_scores(q_clean)
         bm25_norm = np.where(bm25_raw > 0, bm25_raw / (bm25_raw + 8.0), 0.0)
 
         hybrid_scores = w_dense * dense_sim + w_bm25 * bm25_norm

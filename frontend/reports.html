@@ -67,10 +67,17 @@
                 <div class="list-group">
                     <div class="list-row">
                         <div>
-                            <div class="list-row-title">Legal Awareness Corpus (9,763 Base + Statutes)</div>
-                            <div class="list-row-sub">IndicLegalQA (9,701) + IPC/BNS Statutes + Procedural (10) + Filtered Synthetic (24)</div>
+                            <div class="list-row-title">Legal Base Corpus (9,763 CSV QA)</div>
+                            <div class="list-row-sub">IndicLegalQA (9,701) + IPC 299–326 (28) + Procedural (10) + Filtered Synthetic (24)</div>
                         </div>
                         <button type="button" class="btn-secondary" onclick="downloadLegalDataset()">Download CSV</button>
+                    </div>
+                    <div class="list-row">
+                        <div>
+                            <div class="list-row-title">Indian Statutory Extension (10,000 QA)</div>
+                            <div class="list-row-sub">BNS/BNSS/BSA 2023 (6,334) + Constitution (1,969) + IPC (1,074) + CrPC (623)</div>
+                        </div>
+                        <button type="button" class="btn-secondary" onclick="downloadLegal10kDataset()">Download .CSV.GZ</button>
                     </div>
                     <div class="list-row">
                         <div>
@@ -189,7 +196,12 @@
 
         function downloadLegalDataset() {
             triggerDownload(apiUrl('/api/download/dataset/legal'), 'final_merged_legal_qa.csv');
-            showAlert('Downloading Legal dataset CSV…', 'success');
+            showAlert('Downloading Legal base dataset CSV…', 'success');
+        }
+
+        function downloadLegal10kDataset() {
+            triggerDownload(apiUrl('/api/download/dataset/legal-10k'), 'indian_statutory_legal_qa_10k.csv.gz');
+            showAlert('Downloading 10,000 statutory legal QA archive…', 'success');
         }
 
         async function downloadUniversityMetrics() {

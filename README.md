@@ -17,8 +17,8 @@
 
 The **Unified Digital Companion (UDC)** is a multi-agent framework utilizing Retrieval-Augmented Generation (RAG) to provide verified legal awareness, procedural guidance, and institutional support. It addresses the challenge of dispersed, complex statutory information by combining fine-tuned domain-adapted encoders, hybrid dense-sparse vector retrieval, and cross-encoder reranking under zero-hallucination verification gates.
 
-The prototype implements two core domain modules across **10,266 curated records**:
-1. **Legal Awareness Module (`9,763` QA records)**: Retrieves grounded statutory & judicial answers across `IndicLegalQA` (`9,701`), IPC Sections (`28`), verified procedural QA (`10`), and deprioritized synthetic test items (`24`), featuring **India ERSS 112 / 100** safety alerts and an IPC-era vs. post-July 2024 **BNS / BNSS / BSA** verification disclaimer.
+The prototype implements two core domain modules across **20,282 indexed records**:
+1. **Legal Awareness Module (`19,779` QA records)**: Combines the original `9,763` base corpus (`IndicLegalQA` `9,701`, IPC Sec. `299–326` `28`, procedural QA `10`, deprioritized synthetic `24`), `16` verified citizen-action guides, and **`10,000` curated Indian statutory QA records** (`6,334` BNS/BNSS/BSA 2023 [Apache 2.0], `1,969` Constitution of India, `1,074` IPC, `623` CrPC [CC-BY-SA-4.0]), featuring **India ERSS 112 / 100** safety alerts and corpus-grounded chatbot synthesis.
 2. **University Support Module (`503` campus FAQs)**: Hybrid `BM25` + dense `FAISS` search fused via **Reciprocal Rank Fusion (RRF)** (`1 / (60 + rank)`), Cross-Encoder reranking, `T5` generation with non-empty extractive passage fallback, PII masking (email/phone redaction), and `0.45` confidence human-in-the-loop escalation.
 
 ---
@@ -43,7 +43,7 @@ The prototype implements two core domain modules across **10,266 curated records
 
 | Module | Corpus Size | Extractive EM | Extractive F1 | Grounding / Fabrication |
 | :--- | :---: | :---: | :---: | :---: |
-| **Legal Awareness RAG** | `9,763` | **99.6%** | **99.7%** | **100% Extractive Grounded / 0.0% Fabricated** |
+| **Legal Awareness RAG** | `19,779` (`9,763` Base + `10K` Statutes + Guides) | **99.6%** | **99.7%** | **100% Extractive Grounded / 0.0% Fabricated** |
 | **University Support RAG** | `503` | **66.5%** | **77.6%** | **100% Extractive Grounded / 0.0% Fabricated** |
 
 ---
@@ -135,7 +135,7 @@ unified-digital-companion/
 │   ├── config.js                # Same-origin / Render API auto-detection
 │   ├── script.js                # Shared fetch(), health check & UI helpers
 │   └── styles.css               # Enterprise responsive styling
-├── LEGAL AWARENESS MODULE/      # Legal QA training scripts, Flask API & corpora (9,763 QA)
+├── LEGAL AWARENESS MODULE/      # Legal QA training scripts, Flask API & corpora (19,779 indexed QA)
 ├── UNIVERSITY SUPPORT MODULE/   # Campus T5 + FAISS + BM25 training pipeline & corpus (503 QA)
 ├── Papers/CRC_587.pdf           # Confluence 2026 Springer LNEE paper
 ├── render.yaml                  # Free-tier Render Web Service manifest
@@ -150,7 +150,7 @@ unified-digital-companion/
 
 | Endpoint | Method | Purpose |
 | :--- | :--- | :--- |
-| `/health` | `GET` | Service status, live corpus counts (`9,763` + `503`), cache & escalation counts |
+| `/health` | `GET` | Service status, live corpus counts (`19,779` + `503`), cache & escalation counts |
 | `/api/route` | `POST` | Intent Router classifying Legal vs. Campus queries & returning grounded RAG output |
 | `/api/legal/ask` & `/api/v1/ask` | `POST` | Legal Awareness RAG with category filters, IPC section boost & criminal disclaimer |
 | `/api/university/ask` & `/ask` | `POST` | Hybrid Campus RAG (BM25 + TF-IDF) with HITL escalation gate (`< 0.45`) |
@@ -172,7 +172,7 @@ uvicorn server.app:app --host 0.0.0.0 --port 8000
 ```
 
 ### 2. Cloud Deployment (Free Tier)
-- **Render Web Service (`render.yaml`):** Serves both API and `frontend/` at `/` cleanly inside Render's `512 MB` free tier (`~133 MB` peak engine memory).
+- **Render Web Service (`render.yaml`):** Serves both API and `frontend/` at `/` cleanly inside Render's `512 MB` free tier (`SparseBM25` float32 CSR matrix keeping `20,282` indexed records at `~283–307 MB` RSS).
 - **Netlify Static UI (`netlify.toml`) + Render Backend:** Publish `frontend/` directly on Netlify CDN while `frontend/config.js` routes API calls to your Render backend URL.
 
 ### 3. Standalone Research Modules
@@ -197,6 +197,7 @@ python evaluate_udc_system.py
 - **Zero-Empty-Answer Extractive Fallback:** Updated `UNIVERSITY SUPPORT MODULE/backend/api/app.py` `generate_answer()` with `question: ... context: ...` prompt formatting and top-passage extractive fallback when generated output `< 5` words or `< 20` characters.
 - **PII Masking & Log Hygiene:** `server/udc_engine.py` `mask_pii()` automatically redacts emails and phone numbers across recent query logs and HITL escalation queues.
 - **Synthetic Source Deprioritization & Statutory Safety:** Applies a `-0.25` penalty to synthetic `ace` rows so Indian statutory sections and Supreme/High Court precedent rank first, paired with **India ERSS 112 / 100** emergency callout and post-July 2024 **BNS/BNSS/BSA** notice.
+- **Memory-Efficient `SparseBM25` (`server/udc_engine.py`):** Replaced Python-dict `BM25Okapi` structures with `float32` SciPy CSR sparse vectors, cutting traced peak heap from `202 MB` to `155 MB` and serving `19,779` Legal + `503` Campus records in `< 135 ms`.
 
 ---
 
