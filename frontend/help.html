@@ -28,7 +28,7 @@
         </div>
     </header>
 
-    <main class="main-content narrow">
+    <main class="main-content">
         <div class="page-header">
             <div>
                 <h1>Architecture &amp; Help</h1>
@@ -50,65 +50,68 @@
                 <span class="pipeline-arrow">→</span>
                 <span class="pipeline-node">CrossEncoder Rerank</span>
                 <span class="pipeline-arrow">→</span>
-                <span class="pipeline-node">T5 + Extractive Fallback</span>
+                <span class="pipeline-node">Corpus Synthesis + Fallback</span>
                 <span class="pipeline-arrow">→</span>
                 <span class="pipeline-node">PII Mask &amp; 112 Safety</span>
             </div>
         </section>
 
-        <h3 style="font-size: 12px; font-family: var(--mono); text-transform: uppercase; color: var(--ink-subtle); margin-bottom: 10px;">Frequently Asked Questions</h3>
+        <div class="workspace-grid">
+            <div>
+                <h3 style="font-size: 11px; font-family: var(--mono); text-transform: uppercase; color: var(--ink-subtle); margin-bottom: 10px;">Frequently Asked Questions</h3>
 
-        <details class="clean-details" open>
-            <summary>How is the Unified Digital Companion structured?</summary>
-            <p style="font-size: 13px; color: var(--ink-muted);">
-                UDC routes queries automatically between two grounded retrieval indexes: the Legal Awareness corpus (9,763 pairs across IndicLegalQA, IPC statutes, and procedural law) and the Campus Support corpus (503 Amrita Amaravati FAQ pairs). Use the Ask page for auto-routing, or open the Legal / Campus tabs for domain filtering.
-            </p>
-        </details>
+                <details class="clean-details" open>
+                    <summary>How is the Unified Digital Companion structured?</summary>
+                    <p style="font-size: 13px; color: var(--ink-muted);">
+                        UDC routes queries automatically between two grounded retrieval indexes: the Legal Awareness corpus (IndicLegalQA, IPC/BNS statutory definitions, and procedural guides) and the Campus Support corpus (503 Amrita Amaravati FAQ pairs). Use the Ask page for auto-routing, or open the Legal / Campus tabs for domain filtering.
+                    </p>
+                </details>
 
-        <details class="clean-details">
-            <summary>What does the IPC Snapshot vs. BNS/BNSS/BSA warning mean?</summary>
-            <p style="font-size: 13px; color: var(--ink-muted);">
-                Statutory QA entries in the IPC benchmark subset reflect the pre-July 2024 Indian Penal Code text. Criminal queries display the India ERSS <strong>112</strong> / <strong>100</strong> emergency advisory and remind users to cross-check Bharatiya Nyaya Sanhita (BNS), BNSS, and BSA equivalents with a qualified advocate.
-            </p>
-        </details>
+                <details class="clean-details">
+                    <summary>How does the Legal Chatbot answer general vs. specific case queries?</summary>
+                    <p style="font-size: 13px; color: var(--ink-muted);">
+                        General citizen or statutory queries ("what to do when I am kidnapped", "Section 420 IPC", "FIR rules") synthesize clear, step-by-step legal guidance and IPC/BNS provisions cleanly instead of quoting unrelated witness stories, while recorded Supreme Court/High Court judgments remain inspecting under Supporting Corpus Matches.
+                    </p>
+                </details>
 
-        <details class="clean-details">
-            <summary>How do Paper Benchmarks differ from Closed-Corpus Retrieval metrics?</summary>
-            <p style="font-size: 13px; color: var(--ink-muted);">
-                Springer LNEE Vol. 1694 Ch. 26 reports end-to-end held-out QA evaluation metrics (48.7% EM, 62.4% F1, 82.3% Grounding, 7.9% Hallucination, and 4.2/5 human expert score across 500 samples). Live corpus lookup scores (99.6% Legal EM; 66.5% EM / 77.6% F1 Campus) measure closed-corpus extractive matching across indexed records.
-            </p>
-        </details>
+                <details class="clean-details">
+                    <summary>How do Paper Benchmarks differ from Closed-Corpus Retrieval metrics?</summary>
+                    <p style="font-size: 13px; color: var(--ink-muted);">
+                        Springer LNEE Vol. 1694 Ch. 26 reports end-to-end held-out QA evaluation metrics (48.7% EM, 62.4% F1, 82.3% Grounding, 7.9% Hallucination, and 4.2/5 human expert score across 500 samples). Live corpus lookup scores (99.6% Legal EM; 66.5% EM / 77.6% F1 Campus) measure closed-corpus extractive matching across indexed records.
+                    </p>
+                </details>
 
-        <details class="clean-details">
-            <summary>How does Human-in-the-Loop (HITL) escalation &amp; PII redaction work?</summary>
-            <p style="font-size: 13px; color: var(--ink-muted);">
-                If a campus query falls below the confidence threshold (0.45 by default), UDC suppresses generation to prevent hallucination, returns Student Affairs escalation guidance, and redacts any email addresses or phone numbers via <code>mask_pii()</code> before storing audit logs.
-            </p>
-        </details>
-
-        <details class="clean-details">
-            <summary>How do I cite this work?</summary>
-            <p style="font-size: 13px; color: var(--ink-muted);">
-                Cite Springer LNEE Vol. 1694, Chapter 26 (*Advancements in IoT, Networking, and Cloud Computing*), DOI: <code>10.1007/978-981-92-6632-6_26</code>. One-click BibTeX and PDF downloads are available on the <a href="reports.html" style="text-decoration: underline;">Reports</a> page.
-            </p>
-        </details>
-
-        <section class="panel" id="contact" style="margin-top: 24px;">
-            <div class="panel-header">
-                <h3>Contact &amp; Links</h3>
-                <span class="panel-sub">K. Sai Uma Shankar · Corresponding Author</span>
+                <details class="clean-details">
+                    <summary>How does Human-in-the-Loop (HITL) escalation &amp; PII redaction work?</summary>
+                    <p style="font-size: 13px; color: var(--ink-muted);">
+                        If a campus query falls below the confidence threshold (0.45 by default), UDC suppresses generation to prevent hallucination, returns Student Affairs escalation guidance, and redacts email addresses and phone numbers via <code>mask_pii()</code> before storing audit logs.
+                    </p>
+                </details>
             </div>
-            <div class="info-grid">
-                <div class="info-item">
-                    <strong>Email</strong>
-                    ksaiumashankar@gmail.com
-                </div>
-                <div class="info-item">
-                    <strong>Repository</strong>
-                    <a href="https://github.com/umashankar1735/unified-digital-companion" target="_blank" style="text-decoration: underline;">github.com/umashankar1735/unified-digital-companion</a>
-                </div>
-            </div>
-        </section>
+
+            <aside>
+                <section class="panel" id="contact">
+                    <div class="panel-header">
+                        <h3>Contact &amp; Publication</h3>
+                        <span class="status-badge neutral">Springer LNEE Ch. 26</span>
+                    </div>
+                    <div class="info-grid" style="grid-template-columns: 1fr;">
+                        <div class="info-item">
+                            <strong>Corresponding Author</strong>
+                            K. Sai Uma Shankar · ksaiumashankar@gmail.com
+                        </div>
+                        <div class="info-item">
+                            <strong>Publication DOI</strong>
+                            10.1007/978-981-92-6632-6_26
+                        </div>
+                        <div class="info-item">
+                            <strong>Repository</strong>
+                            <a href="https://github.com/umashankar1735/unified-digital-companion" target="_blank" style="text-decoration: underline;">github.com/umashankar1735/unified-digital-companion</a>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+        </div>
     </main>
 
     <footer class="footer">

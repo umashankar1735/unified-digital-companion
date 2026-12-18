@@ -21,6 +21,42 @@ function escapeHtml(value) {
         .replace(/'/g, '&#39;');
 }
 
+function formatBotReply(text) {
+    const raw = String(text ?? '').trim();
+    if (!raw) return '';
+    const lines = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+    const chunks = [];
+    let listItems = [];
+
+    const flushList = () => {
+        if (listItems.length) {
+            chunks.push(`<ul>${listItems.join('')}</ul>`);
+            listItems = [];
+        }
+    };
+
+    const stylePrefix = (line) => {
+        const escaped = escapeHtml(line);
+        const colonIdx = escaped.indexOf(':');
+        if (colonIdx > 2 && colonIdx < 52) {
+            return `<strong>${escaped.slice(0, colonIdx + 1)}</strong>${escaped.slice(colonIdx + 1)}`;
+        }
+        return escaped;
+    };
+
+    lines.forEach(line => {
+        if (line.startsWith('•') || /^\d+\)\s+/.test(line)) {
+            const clean = line.replace(/^•\s*/, '');
+            listItems.push(`<li>${stylePrefix(clean)}</li>`);
+        } else {
+            flushList();
+            chunks.push(`<p>${stylePrefix(line)}</p>`);
+        }
+    });
+    flushList();
+    return chunks.join('');
+}
+
 async function apiFetch(path, options = {}, timeoutMs = 65000) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);

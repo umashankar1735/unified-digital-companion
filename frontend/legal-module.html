@@ -28,96 +28,106 @@
         </div>
     </header>
 
-    <main class="main-content narrow">
+    <main class="main-content">
         <div class="page-header">
             <div>
-                <h1>Legal Awareness</h1>
-                <p>Indian statutory &amp; judicial retrieval across 9,763 curated QA pairs · Legal-BERT + Hybrid RAG</p>
+                <h1>Legal Awareness Chatbot</h1>
+                <p>Corpus-grounded Indian statutory, procedural, and judicial question answering · Legal-BERT + Hybrid RAG</p>
             </div>
             <span class="status-badge neutral">IPC Snapshot · BNS Notice</span>
         </div>
 
-        <form id="legalQueryForm" class="composer" onsubmit="submitLegalQuery(event)">
-            <textarea
-                id="legalQuestion"
-                class="composer-textarea"
-                placeholder="Ask about an IPC section, bail provision, or Supreme Court legal QA…"
-                onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); document.getElementById('legalQueryForm').requestSubmit();}"
-                required
-            ></textarea>
-            <div class="composer-bar">
-                <select id="category" class="form-select compact" aria-label="Legal Category">
-                    <option value="">All Categories</option>
-                    <option value="Criminal Law">Criminal Law</option>
-                    <option value="General Legal">General Legal</option>
-                    <option value="IPC Sections">IPC Sections</option>
-                    <option value="Procedural Law">Procedural Law</option>
-                    <option value="Constitutional Law">Constitutional Law</option>
-                    <option value="Civil Law">Civil Law</option>
-                </select>
-                <div class="action-buttons">
-                    <button type="button" class="btn-ghost" onclick="clearForm()">Clear</button>
-                    <button type="submit" class="btn-primary">Search Law →</button>
-                </div>
-            </div>
-        </form>
+        <div class="workspace-grid">
+            <div>
+                <form id="legalQueryForm" class="composer" onsubmit="submitLegalQuery(event)">
+                    <textarea
+                        id="legalQuestion"
+                        class="composer-textarea"
+                        placeholder="Ask about an offence, FIR procedure, IPC/BNS section, or Supreme Court precedent…"
+                        onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); document.getElementById('legalQueryForm').requestSubmit();}"
+                        required
+                    ></textarea>
+                    <div class="composer-bar">
+                        <select id="category" class="form-select compact" aria-label="Legal Category">
+                            <option value="">All Categories</option>
+                            <option value="Criminal Law">Criminal Law</option>
+                            <option value="General Legal">General Legal</option>
+                            <option value="IPC Sections">IPC Sections</option>
+                            <option value="Procedural Law">Procedural Law</option>
+                            <option value="Constitutional Law">Constitutional Law</option>
+                            <option value="Civil Law">Civil Law</option>
+                        </select>
+                        <div class="action-buttons">
+                            <button type="button" class="btn-ghost" onclick="clearForm()">Clear</button>
+                            <button type="submit" class="btn-primary">Ask Legal Bot →</button>
+                        </div>
+                    </div>
+                </form>
 
-        <div class="chip-row">
-            <button type="button" class="sample-chip" onclick="setLegalSample('What is Section 420 IPC?')">Section 420 IPC</button>
-            <button type="button" class="sample-chip" onclick="setLegalSample('What is Section 307 IPC?')">Section 307 IPC</button>
-            <button type="button" class="sample-chip" onclick="setLegalSample('Explain Section 302 IPC punishment for murder.')">Section 302 IPC</button>
-            <button type="button" class="sample-chip" onclick="setLegalSample('What is the role of Arbitration and Section 34 petition?')">Arbitration Act</button>
+                <div class="chip-row">
+                    <button type="button" class="sample-chip" onclick="setLegalSample('What to do when I am kidnapped?')">What to do if kidnapped?</button>
+                    <button type="button" class="sample-chip" onclick="setLegalSample('What is the case for kidnapping?')">Case for kidnapping</button>
+                    <button type="button" class="sample-chip" onclick="setLegalSample('What is Section 307 IPC?')">Section 307 IPC</button>
+                    <button type="button" class="sample-chip" onclick="setLegalSample('What is Section 420 IPC?')">Section 420 IPC</button>
+                    <button type="button" class="sample-chip" onclick="setLegalSample('How do I file an FIR?')">How to file an FIR</button>
+                </div>
+
+                <section id="resultsSection" class="result-block" style="display: none;">
+                    <div id="criminalWarning" class="alert alert-warning" style="display: none;">
+                        <div>
+                            <strong>Criminal / Urgent Safety Notice:</strong> In an emergency, call India ERSS <strong>112</strong> (or <strong>100</strong>) and consult a qualified advocate. Statutory text reflects the IPC-era corpus snapshot — verify current BNS / BNSS / BSA (post-July 2024) equivalents.
+                        </div>
+                    </div>
+
+                    <div id="primaryLegalAnswer"></div>
+
+                    <details class="evidence-details" id="legalEvidenceDetails">
+                        <summary id="legalEvidenceSummary">Supporting Corpus Matches</summary>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Matched Prompt</th>
+                                        <th>Answer</th>
+                                        <th>Category</th>
+                                        <th>Confidence</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resultsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </details>
+                </section>
+            </div>
+
+            <aside aria-label="Legal Corpus Info">
+                <section class="panel">
+                    <div class="panel-header">
+                        <h3>Corpus Breakdown</h3>
+                        <span class="status-badge success">9,779 QA</span>
+                    </div>
+                    <div class="info-grid" style="grid-template-columns: 1fr;">
+                        <div class="info-item">
+                            <strong>IndicLegalQA</strong>
+                            9,701 Supreme Court &amp; High Court QA records
+                        </div>
+                        <div class="info-item">
+                            <strong>IPC / BNS Statutes</strong>
+                            44 statutory guides &amp; offence definitions (28 IPC + 16 BNS/Citizen action guides)
+                        </div>
+                        <div class="info-item">
+                            <strong>Procedural &amp; Filtered</strong>
+                            10 procedural guides + 24 deprioritized synthetic test items
+                        </div>
+                        <div class="info-item">
+                            <strong>Paper vs. Retrieval</strong>
+                            Springer Ch. 26: 48.7% EM / 82.3% Grounding · Corpus Lookup: 99.6% EM
+                        </div>
+                    </div>
+                </section>
+            </aside>
         </div>
-
-        <section id="resultsSection" class="result-block" style="display: none;">
-            <div id="criminalWarning" class="alert alert-warning" style="display: none;">
-                <div>
-                    <strong>Criminal / Urgent Safety Notice:</strong> In an emergency, call India ERSS <strong>112</strong> (or <strong>100</strong>) and consult a qualified advocate. Statutory text reflects the IPC-era corpus snapshot — verify current BNS / BNSS / BSA (post-July 2024) equivalents.
-                </div>
-            </div>
-
-            <div id="primaryLegalAnswer"></div>
-
-            <details class="evidence-details" id="legalEvidenceDetails">
-                <summary id="legalEvidenceSummary">Supporting Corpus Matches</summary>
-                <div class="table-wrap">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Matched Prompt</th>
-                                <th>Answer</th>
-                                <th>Category</th>
-                                <th>Confidence</th>
-                            </tr>
-                        </thead>
-                        <tbody id="resultsTableBody"></tbody>
-                    </table>
-                </div>
-            </details>
-        </section>
-
-        <details class="clean-details" style="margin-top: 28px;">
-            <summary>Corpus Composition &amp; Benchmark Specs (9,763 QA)</summary>
-            <div class="info-grid" style="margin-bottom: 14px;">
-                <div class="info-item">
-                    <strong>IndicLegalQA</strong>
-                    9,701 Supreme Court &amp; High Court QA pairs
-                </div>
-                <div class="info-item">
-                    <strong>IPC Statutes</strong>
-                    28 key sections (IPC-era snapshot; verify BNS/BNSS/BSA)
-                </div>
-                <div class="info-item">
-                    <strong>Procedural &amp; Filtered</strong>
-                    10 procedural QA + 24 deprioritized synthetic test items
-                </div>
-                <div class="info-item">
-                    <strong>Benchmarks</strong>
-                    Corpus EM: 99.6% · Springer Ch. 26: 48.7% EM / 82.3% Grounding
-                </div>
-            </div>
-        </details>
     </main>
 
     <footer class="footer">
@@ -146,7 +156,7 @@
             const category = document.getElementById('category').value;
             if (!question) return;
 
-            showLoading('Searching 9,763 Legal QA records…');
+            showLoading('Synthesizing legal guidance…');
             try {
                 const savedTopK = parseInt(localStorage.getItem('udc_legal_top_k') || '5', 10);
                 const data = await apiFetch('/api/legal/ask', {
@@ -180,7 +190,7 @@
             if (!best) {
                 primaryEl.innerHTML = `
                     <div class="primary-answer-card">
-                        <div class="primary-answer-text">No grounded legal passage exceeded the threshold. Try rephrasing with keywords or IPC section numbers.</div>
+                        <div class="primary-answer-text">${formatBotReply(data.response || 'No grounded legal passage exceeded the threshold.')}</div>
                     </div>`;
                 summaryEl.textContent = 'Supporting Corpus Matches (0)';
                 tbody.innerHTML = '<tr><td colspan="5">No matching statutory or case law records found.</td></tr>';
@@ -193,16 +203,16 @@
             primaryEl.innerHTML = `
                 <div class="primary-answer-card">
                     <div class="primary-answer-header">
-                        <span class="primary-answer-title">Primary Grounded Answer</span>
+                        <span class="primary-answer-title">Grounded Legal Assistant Reply</span>
                         <div class="primary-answer-meta">
                             <span class="status-badge ${badgeClass}">${confPct}% confidence</span>
                             <span>${escapeHtml(best.category)}</span>
                             <span>· ${data.latency_ms} ms</span>
                         </div>
                     </div>
-                    <div class="primary-answer-text">${escapeHtml(data.response || best.answer)}</div>
+                    <div class="primary-answer-text">${formatBotReply(data.response || best.answer)}</div>
                     <div class="primary-answer-source">
-                        <span><strong>Matched:</strong> ${escapeHtml(best.question)}</span>
+                        <span><strong>Primary Match:</strong> ${escapeHtml(best.question)}</span>
                         <span><strong>Citation:</strong> ${escapeHtml(best.source || 'Legal Corpus')}</span>
                     </div>
                 </div>

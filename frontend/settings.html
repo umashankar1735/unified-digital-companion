@@ -28,7 +28,7 @@
         </div>
     </header>
 
-    <main class="main-content narrow">
+    <main class="main-content">
         <div class="page-header">
             <div>
                 <h1>Runtime Settings</h1>
@@ -37,109 +37,113 @@
             <button type="button" class="btn-secondary" onclick="exportConfig()">Export JSON</button>
         </div>
 
-        <section class="panel">
-            <div class="panel-header">
-                <h3>Legal Awareness Retrieval</h3>
-                <span class="panel-sub">POST /api/legal/ask</span>
-            </div>
-            <form id="legalSettingsForm">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label class="form-label" for="legalTopK">Top-K Matches</label>
-                        <input type="number" id="legalTopK" value="5" min="1" max="20" required>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="legalConfidence">Confidence Threshold</label>
-                        <input type="number" id="legalConfidence" value="0.7" min="0" max="1" step="0.05" required>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="legalMaxLength">Max Response Tokens</label>
-                        <input type="number" id="legalMaxLength" value="256" min="64" max="512" step="64" required>
-                    </div>
+        <div class="two-col-grid">
+            <section class="panel">
+                <div class="panel-header">
+                    <h3>Legal Awareness Retrieval</h3>
+                    <span class="panel-sub">POST /api/legal/ask</span>
                 </div>
-                <button type="submit" class="btn-primary">Save Legal Settings</button>
-            </form>
-        </section>
+                <form id="legalSettingsForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="legalTopK">Top-K Matches</label>
+                            <input type="number" id="legalTopK" value="5" min="1" max="20" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="legalConfidence">Confidence Threshold</label>
+                            <input type="number" id="legalConfidence" value="0.45" min="0" max="1" step="0.05" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="legalMaxLength">Max Response Tokens</label>
+                            <input type="number" id="legalMaxLength" value="512" min="64" max="512" step="64" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Save Legal Settings</button>
+                </form>
+            </section>
 
-        <section class="panel">
-            <div class="panel-header">
-                <h3>Campus Hybrid Retrieval &amp; HITL</h3>
-                <span class="panel-sub">BM25 + Dense Weight = 1.0</span>
-            </div>
-            <form id="universitySettingsForm">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label class="form-label" for="universityTopK">Top-K Matches</label>
-                        <input type="number" id="universityTopK" value="5" min="1" max="20" required>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="universityConfidence">Escalation Threshold</label>
-                        <input type="number" id="universityConfidence" value="0.45" min="0" max="1" step="0.01" required>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="universityBM25Weight">BM25 Sparse Weight</label>
-                        <input type="number" id="universityBM25Weight" value="0.35" min="0" max="1" step="0.05" required>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="universityFAISSWeight">Dense Weight</label>
-                        <input type="number" id="universityFAISSWeight" value="0.65" min="0" max="1" step="0.05" required>
-                    </div>
+            <section class="panel">
+                <div class="panel-header">
+                    <h3>Campus Hybrid Retrieval &amp; HITL</h3>
+                    <span class="panel-sub">BM25 + Dense Weight = 1.0</span>
                 </div>
-                <button type="submit" class="btn-primary">Save Campus Weights</button>
-            </form>
-        </section>
+                <form id="universitySettingsForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="universityTopK">Top-K Matches</label>
+                            <input type="number" id="universityTopK" value="5" min="1" max="20" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="universityConfidence">Escalation Threshold</label>
+                            <input type="number" id="universityConfidence" value="0.45" min="0" max="1" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="universityBM25Weight">BM25 Sparse Weight</label>
+                            <input type="number" id="universityBM25Weight" value="0.35" min="0" max="1" step="0.05" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="universityFAISSWeight">Dense Weight</label>
+                            <input type="number" id="universityFAISSWeight" value="0.65" min="0" max="1" step="0.05" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Save Campus Weights</button>
+                </form>
+            </section>
+        </div>
 
-        <section class="panel">
-            <div class="panel-header">
-                <h3>API Endpoint, Cache &amp; Diagnostics</h3>
-                <span class="panel-sub">Same-origin or custom FastAPI host</span>
-            </div>
-            <div class="form-group">
-                <label class="form-label" for="backendBaseUrl">Backend API Base URL Override</label>
-                <div style="display: flex; gap: 8px;">
-                    <input type="text" id="backendBaseUrl" placeholder="https://unified-digital-companion.onrender.com" style="flex: 1;">
-                    <button type="button" class="btn-secondary" onclick="saveBackendOverride()">Apply URL</button>
+        <div class="two-col-grid">
+            <section class="panel">
+                <div class="panel-header">
+                    <h3>API Endpoint, Cache &amp; Diagnostics</h3>
+                    <span class="panel-sub">Same-origin or custom FastAPI host</span>
                 </div>
-            </div>
-            <form id="performanceSettingsForm" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 8px; border-top: 1px solid var(--surface-subtle);">
-                <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink);">
-                    <input type="checkbox" id="cacheEnabled" checked>
-                    Enable In-Memory Response Cache
-                </label>
-                <button type="submit" class="btn-secondary">Update Cache Flag</button>
-            </form>
-            <div class="action-buttons" style="margin-top: 16px;">
-                <button type="button" class="btn-secondary" onclick="clearCache()">Clear Cache</button>
-                <button type="button" class="btn-secondary" onclick="rebuildIndices()">Rebuild Indices</button>
-                <button type="button" class="btn-ghost" onclick="viewLogs()">Inspect Server Logs &amp; Escalations</button>
-            </div>
-            <pre id="logsPanel" class="code-block" style="display: none; margin-top: 14px;"></pre>
-        </section>
+                <div class="form-group">
+                    <label class="form-label" for="backendBaseUrl">Backend API Base URL Override</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="backendBaseUrl" placeholder="https://unified-digital-companion.onrender.com" style="flex: 1;">
+                        <button type="button" class="btn-secondary" onclick="saveBackendOverride()">Apply URL</button>
+                    </div>
+                </div>
+                <form id="performanceSettingsForm" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 8px; border-top: 1px solid var(--surface-subtle);">
+                    <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink);">
+                        <input type="checkbox" id="cacheEnabled" checked>
+                        Enable In-Memory Response Cache
+                    </label>
+                    <button type="submit" class="btn-secondary">Update Cache Flag</button>
+                </form>
+                <div class="action-buttons" style="margin-top: 16px;">
+                    <button type="button" class="btn-secondary" onclick="clearCache()">Clear Cache</button>
+                    <button type="button" class="btn-secondary" onclick="rebuildIndices()">Rebuild Indices</button>
+                    <button type="button" class="btn-ghost" onclick="viewLogs()">Inspect Server Logs &amp; Escalations</button>
+                </div>
+                <pre id="logsPanel" class="code-block" style="display: none; margin-top: 14px;"></pre>
+            </section>
 
-        <section class="panel">
-            <div class="panel-header">
-                <h3>Publication &amp; Provenance</h3>
-                <span class="status-badge neutral">Springer LNEE Vol. 1694</span>
-            </div>
-            <div class="info-grid">
-                <div class="info-item">
-                    <strong>Chapter &amp; Book</strong>
-                    Ch. 26 · Advancements in IoT, Networking, and Cloud Computing
+            <section class="panel">
+                <div class="panel-header">
+                    <h3>Publication &amp; Provenance</h3>
+                    <span class="status-badge neutral">Springer LNEE Vol. 1694</span>
                 </div>
-                <div class="info-item">
-                    <strong>DOI</strong>
-                    10.1007/978-981-92-6632-6_26
+                <div class="info-grid">
+                    <div class="info-item">
+                        <strong>Chapter &amp; Book</strong>
+                        Ch. 26 · Advancements in IoT, Networking, and Cloud Computing
+                    </div>
+                    <div class="info-item">
+                        <strong>DOI</strong>
+                        10.1007/978-981-92-6632-6_26
+                    </div>
+                    <div class="info-item">
+                        <strong>Authors</strong>
+                        S. Gani Lakshmi, S. Purva Himaja, K. Sai Uma Shankar*, P. Mohan Reddy, P. Kushal Shiva Charith Reddy
+                    </div>
+                    <div class="info-item">
+                        <strong>Affiliation</strong>
+                        School of Computing, Amrita Vishwa Vidyapeetham, Amaravati
+                    </div>
                 </div>
-                <div class="info-item">
-                    <strong>Authors</strong>
-                    S. Gani Lakshmi, S. Purva Himaja, K. Sai Uma Shankar*, P. Mohan Reddy, P. Kushal Shiva Charith Reddy
-                </div>
-                <div class="info-item">
-                    <strong>Affiliation</strong>
-                    School of Computing, Amrita Vishwa Vidyapeetham, Amaravati
-                </div>
-            </div>
-        </section>
+            </section>
+        </div>
     </main>
 
     <footer class="footer">

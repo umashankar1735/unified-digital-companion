@@ -28,7 +28,7 @@
         </div>
     </header>
 
-    <main class="main-content narrow">
+    <main class="main-content">
         <div class="page-header">
             <div>
                 <h1>Reports &amp; Exports</h1>
@@ -40,75 +40,81 @@
             </div>
         </div>
 
-        <h3 style="font-size: 12px; font-family: var(--mono); text-transform: uppercase; color: var(--ink-subtle); margin-bottom: 10px;">Publication</h3>
-        <div class="list-group">
-            <div class="list-row">
-                <div>
-                    <div class="list-row-title">Springer LNEE Chapter 26 (CRC_587.pdf)</div>
-                    <div class="list-row-sub">Advancements in IoT, Networking, and Cloud Computing · Vol. 1694 · DOI: 10.1007/978-981-92-6632-6_26</div>
+        <div class="two-col-grid">
+            <div>
+                <h3 style="font-size: 11px; font-family: var(--mono); text-transform: uppercase; color: var(--ink-subtle); margin-bottom: 10px;">Publication</h3>
+                <div class="list-group">
+                    <div class="list-row">
+                        <div>
+                            <div class="list-row-title">Springer LNEE Chapter 26 (CRC_587.pdf)</div>
+                            <div class="list-row-sub">Advancements in IoT, Networking, and Cloud Computing · Vol. 1694 · DOI: 10.1007/978-981-92-6632-6_26</div>
+                        </div>
+                        <div class="action-buttons">
+                            <button type="button" class="btn-secondary" onclick="openPaper()">Open PDF</button>
+                            <button type="button" class="btn-ghost" onclick="copyBibtex()">Copy BibTeX</button>
+                        </div>
+                    </div>
+                    <div class="list-row">
+                        <div>
+                            <div class="list-row-title">Evaluation Runner &amp; Source Code</div>
+                            <div class="list-row-sub">github.com/umashankar1735/unified-digital-companion</div>
+                        </div>
+                        <button type="button" class="btn-ghost" onclick="window.open('https://github.com/umashankar1735/unified-digital-companion', '_blank')">Open GitHub ↗</button>
+                    </div>
                 </div>
-                <div class="action-buttons">
-                    <button type="button" class="btn-secondary" onclick="openPaper()">Open PDF</button>
-                    <button type="button" class="btn-ghost" onclick="copyBibtex()">Copy BibTeX</button>
-                </div>
-            </div>
-            <div class="list-row">
-                <div>
-                    <div class="list-row-title">Evaluation Runner &amp; Source Code</div>
-                    <div class="list-row-sub">github.com/umashankar1735/unified-digital-companion</div>
-                </div>
-                <button type="button" class="btn-ghost" onclick="window.open('https://github.com/umashankar1735/unified-digital-companion', '_blank')">Open GitHub ↗</button>
-            </div>
-        </div>
 
-        <h3 style="font-size: 12px; font-family: var(--mono); text-transform: uppercase; color: var(--ink-subtle); margin-bottom: 10px;">Datasets</h3>
-        <div class="list-group">
-            <div class="list-row">
-                <div>
-                    <div class="list-row-title">Legal Awareness Corpus (9,763 QA)</div>
-                    <div class="list-row-sub">IndicLegalQA (9,701) + IPC Statutes (28) + Procedural (10) + Synthetic (24)</div>
+                <h3 style="font-size: 11px; font-family: var(--mono); text-transform: uppercase; color: var(--ink-subtle); margin-bottom: 10px;">Datasets</h3>
+                <div class="list-group">
+                    <div class="list-row">
+                        <div>
+                            <div class="list-row-title">Legal Awareness Corpus (9,763 Base + Statutes)</div>
+                            <div class="list-row-sub">IndicLegalQA (9,701) + IPC/BNS Statutes + Procedural (10) + Filtered Synthetic (24)</div>
+                        </div>
+                        <button type="button" class="btn-secondary" onclick="downloadLegalDataset()">Download CSV</button>
+                    </div>
+                    <div class="list-row">
+                        <div>
+                            <div class="list-row-title">University Support Corpus (503 FAQ)</div>
+                            <div class="list-row-sub">IT (20.9%) · Library (20.5%) · Sports (19.9%) · Student Affairs (19.3%) · Timetables (18.5%)</div>
+                        </div>
+                        <button type="button" class="btn-secondary" onclick="downloadUniversityDataset()">Download CSV</button>
+                    </div>
                 </div>
-                <button type="button" class="btn-secondary" onclick="downloadLegalDataset()">Download CSV</button>
             </div>
-            <div class="list-row">
-                <div>
-                    <div class="list-row-title">University Support Corpus (503 FAQ)</div>
-                    <div class="list-row-sub">IT (20.9%) · Library (20.5%) · Sports (19.9%) · Student Affairs (19.3%) · Timetables (18.5%)</div>
-                </div>
-                <button type="button" class="btn-secondary" onclick="downloadUniversityDataset()">Download CSV</button>
-            </div>
-        </div>
 
-        <h3 style="font-size: 12px; font-family: var(--mono); text-transform: uppercase; color: var(--ink-subtle); margin-bottom: 10px;">Module Telemetry &amp; Samples</h3>
-        <div class="list-group">
-            <div class="list-row">
-                <div>
-                    <div class="list-row-title">Legal Awareness Metrics &amp; Sample Query</div>
-                    <div class="list-row-sub">Corpus EM: 99.6% · Paper Ch. 26: 48.7% EM / 82.3% Grounding / 7.9% Hallucination</div>
-                </div>
-                <div class="action-buttons">
-                    <button type="button" class="btn-ghost" onclick="downloadLegalMetrics()">Metrics JSON</button>
-                    <button type="button" class="btn-ghost" onclick="downloadSamples('legal')">Live Sample</button>
-                </div>
-            </div>
-            <div class="list-row">
-                <div>
-                    <div class="list-row-title">Campus Support Metrics &amp; Sample Query</div>
-                    <div class="list-row-sub">RRF Hybrid (BM25 + FAISS) · Corpus EM: 66.5% / F1: 77.6% · HITL Threshold: 0.45</div>
-                </div>
-                <div class="action-buttons">
-                    <button type="button" class="btn-ghost" onclick="downloadUniversityMetrics()">Metrics JSON</button>
-                    <button type="button" class="btn-ghost" onclick="downloadSamples('university')">Live Sample</button>
-                </div>
-            </div>
-            <div class="list-row">
-                <div>
-                    <div class="list-row-title">Live Server Logs &amp; Index State</div>
-                    <div class="list-row-sub">Masked runtime events (/api/logs) and health telemetry</div>
-                </div>
-                <div class="action-buttons">
-                    <button type="button" class="btn-ghost" onclick="downloadTrainingLog()">Logs JSON</button>
-                    <button type="button" class="btn-ghost" onclick="downloadIndexInfo()">Health JSON</button>
+            <div>
+                <h3 style="font-size: 11px; font-family: var(--mono); text-transform: uppercase; color: var(--ink-subtle); margin-bottom: 10px;">Module Telemetry &amp; Samples</h3>
+                <div class="list-group">
+                    <div class="list-row">
+                        <div>
+                            <div class="list-row-title">Legal Awareness Metrics &amp; Live Query</div>
+                            <div class="list-row-sub">Corpus EM: 99.6% · Paper Ch. 26: 48.7% EM / 82.3% Grounding / 7.9% Hallucination</div>
+                        </div>
+                        <div class="action-buttons">
+                            <button type="button" class="btn-ghost" onclick="downloadLegalMetrics()">Metrics JSON</button>
+                            <button type="button" class="btn-ghost" onclick="downloadSamples('legal')">Live Sample</button>
+                        </div>
+                    </div>
+                    <div class="list-row">
+                        <div>
+                            <div class="list-row-title">Campus Support Metrics &amp; Live Query</div>
+                            <div class="list-row-sub">RRF Hybrid (BM25 + FAISS) · Corpus EM: 66.5% / F1: 77.6% · HITL Threshold: 0.45</div>
+                        </div>
+                        <div class="action-buttons">
+                            <button type="button" class="btn-ghost" onclick="downloadUniversityMetrics()">Metrics JSON</button>
+                            <button type="button" class="btn-ghost" onclick="downloadSamples('university')">Live Sample</button>
+                        </div>
+                    </div>
+                    <div class="list-row">
+                        <div>
+                            <div class="list-row-title">Live Server Logs &amp; Index Health</div>
+                            <div class="list-row-sub">Masked runtime events (/api/logs) and engine state (/health)</div>
+                        </div>
+                        <div class="action-buttons">
+                            <button type="button" class="btn-ghost" onclick="downloadTrainingLog()">Logs JSON</button>
+                            <button type="button" class="btn-ghost" onclick="downloadIndexInfo()">Health JSON</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -213,7 +219,7 @@
 
         async function downloadSamples(module) {
             try {
-                const sampleQ = module === 'legal' ? 'What is Section 307 IPC?' : 'Where is the Central Library?';
+                const sampleQ = module === 'legal' ? 'What to do if kidnapped?' : 'Where is the Central Library?';
                 const endpoint = module === 'legal' ? '/api/legal/ask' : '/api/university/ask';
                 const res = await apiFetch(endpoint, { method: 'POST', body: JSON.stringify({ question: sampleQ, top_k: 5 }) });
                 downloadJSON(res, `udc_${module}_sample_predictions.json`);

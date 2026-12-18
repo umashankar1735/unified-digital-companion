@@ -28,60 +28,91 @@
         </div>
     </header>
 
-    <main class="main-content narrow">
+    <main class="main-content">
         <div class="hero-header">
-            <span class="hero-eyebrow">Springer LNEE Vol. 1694 · Ch. 26 · DOI: 10.1007/978-981-92-6632-6_26</span>
-            <h1>Ask Legal &amp; Campus Knowledge</h1>
-            <p>Citation-grounded retrieval across 9,763 Indian legal QA records and 503 campus FAQs.</p>
+            <div>
+                <span class="hero-eyebrow">Springer LNEE Vol. 1694 · Ch. 26 · DOI: 10.1007/978-981-92-6632-6_26</span>
+                <h1>Ask Legal &amp; Campus Knowledge</h1>
+                <p>Corpus-grounded chatbot synthesizing Indian statutes, Supreme Court precedents, and campus FAQs.</p>
+            </div>
+            <span class="status-badge neutral">PII Masked · ERSS 112 Safety</span>
         </div>
 
-        <form id="unifiedRouterForm" class="composer" onsubmit="submitUnifiedRoute(event)">
-            <textarea
-                id="routerQuestion"
-                class="composer-textarea"
-                placeholder="Ask about an IPC section, court precedent, or campus facility…"
-                onkeydown="handleComposerKey(event, 'unifiedRouterForm')"
-                required
-            ></textarea>
-            <div class="composer-bar">
-                <div class="segmented" role="tablist" aria-label="Retrieval Mode">
-                    <button type="button" class="seg-btn active" data-mode="auto" onclick="setMode('auto', this)">Auto Route</button>
-                    <button type="button" class="seg-btn" data-mode="legal" onclick="setMode('legal', this)">Legal</button>
-                    <button type="button" class="seg-btn" data-mode="university" onclick="setMode('university', this)">Campus</button>
-                </div>
-                <div class="action-buttons">
-                    <button type="submit" class="btn-primary">Ask →</button>
-                </div>
-            </div>
-        </form>
+        <div class="workspace-grid">
+            <div>
+                <form id="unifiedRouterForm" class="composer" onsubmit="submitUnifiedRoute(event)">
+                    <textarea
+                        id="routerQuestion"
+                        class="composer-textarea"
+                        placeholder="Ask anything — e.g., What to do if I am kidnapped? · What is Section 420 IPC? · Library timings…"
+                        onkeydown="handleComposerKey(event, 'unifiedRouterForm')"
+                        required
+                    ></textarea>
+                    <div class="composer-bar">
+                        <div class="segmented" role="tablist" aria-label="Retrieval Mode">
+                            <button type="button" class="seg-btn active" data-mode="auto" onclick="setMode('auto', this)">Auto Route</button>
+                            <button type="button" class="seg-btn" data-mode="legal" onclick="setMode('legal', this)">Legal</button>
+                            <button type="button" class="seg-btn" data-mode="university" onclick="setMode('university', this)">Campus</button>
+                        </div>
+                        <div class="action-buttons">
+                            <button type="submit" class="btn-primary">Ask →</button>
+                        </div>
+                    </div>
+                </form>
 
-        <div class="chip-row centered">
-            <button type="button" class="sample-chip" onclick="setRouterQuery('What is Section 307 IPC?')">Section 307 IPC</button>
-            <button type="button" class="sample-chip" onclick="setRouterQuery('What is Section 420 IPC?')">Section 420 IPC</button>
-            <button type="button" class="sample-chip" onclick="setRouterQuery('Where is the Central Library and what are the timings?')">Library Timings</button>
-            <button type="button" class="sample-chip" onclick="setRouterQuery('How can I contact ICTS Wi-Fi helpdesk on Amaravati campus?')">Campus Wi-Fi</button>
+                <div class="chip-row">
+                    <button type="button" class="sample-chip" onclick="setRouterQuery('What to do when I am kidnapped?')">What to do if kidnapped?</button>
+                    <button type="button" class="sample-chip" onclick="setRouterQuery('What is Section 307 IPC?')">Section 307 IPC</button>
+                    <button type="button" class="sample-chip" onclick="setRouterQuery('What is Section 420 IPC?')">Section 420 IPC</button>
+                    <button type="button" class="sample-chip" onclick="setRouterQuery('Where is the Central Library and what are the timings?')">Library Timings</button>
+                    <button type="button" class="sample-chip" onclick="setRouterQuery('How can I contact ICTS Wi-Fi helpdesk on Amaravati campus?')">Campus Wi-Fi</button>
+                </div>
+
+                <div id="routerOutput" class="result-block" style="display: none;"></div>
+            </div>
+
+            <aside aria-label="System Snapshot">
+                <section class="kpi-strip side-grid">
+                    <div class="kpi-cell">
+                        <div class="kpi-val" id="liveQaVal">10,282</div>
+                        <div class="kpi-label">Indexed QA Pairs</div>
+                    </div>
+                    <div class="kpi-cell">
+                        <div class="kpi-val">94.1%</div>
+                        <div class="kpi-label">Intent Routing</div>
+                    </div>
+                    <div class="kpi-cell">
+                        <div class="kpi-val">82.3%</div>
+                        <div class="kpi-label">Paper Grounding</div>
+                    </div>
+                    <div class="kpi-cell">
+                        <div class="kpi-val">99.6%</div>
+                        <div class="kpi-label">Corpus EM</div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-header">
+                        <h3>Chatbot Grounding</h3>
+                        <span class="status-badge success">Zero Fabrication</span>
+                    </div>
+                    <div class="info-grid" style="grid-template-columns: 1fr;">
+                        <div class="info-item">
+                            <strong>Legal Synthesis</strong>
+                            Maps citizen &amp; statutory questions directly to Indian Penal Code / BNS sections &amp; FIR action steps, attributing court cases transparently.
+                        </div>
+                        <div class="info-item">
+                            <strong>Campus Hybrid RRF</strong>
+                            BM25 + FAISS fusion with CrossEncoder reranking, PII redaction, and 0.45 HITL Student Affairs escalation.
+                        </div>
+                        <div class="info-item">
+                            <strong>Springer LNEE Ch. 26</strong>
+                            Advancements in IoT, Networking, and Cloud Computing · DOI: 10.1007/978-981-92-6632-6_26
+                        </div>
+                    </div>
+                </section>
+            </aside>
         </div>
-
-        <div id="routerOutput" class="result-block" style="display: none;"></div>
-
-        <section class="kpi-strip" aria-label="System Benchmarks">
-            <div class="kpi-cell">
-                <div class="kpi-val">10,266</div>
-                <div class="kpi-label">Indexed QA Pairs</div>
-            </div>
-            <div class="kpi-cell">
-                <div class="kpi-val">94.1%</div>
-                <div class="kpi-label">Routing Accuracy</div>
-            </div>
-            <div class="kpi-cell">
-                <div class="kpi-val">82.3%</div>
-                <div class="kpi-label">Paper Grounding</div>
-            </div>
-            <div class="kpi-cell">
-                <div class="kpi-val">99.6%</div>
-                <div class="kpi-label">Legal Corpus EM</div>
-            </div>
-        </section>
     </main>
 
     <footer class="footer">
@@ -99,6 +130,17 @@
     <script src="script.js"></script>
     <script>
         let activeMode = 'auto';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const h = await apiFetch('/health', { method: 'GET', headers: {} }, 25000);
+                if (h && (h.legal_records || h.university_records)) {
+                    const tot = Number(h.legal_records || 0) + Number(h.university_records || 0);
+                    const el = document.getElementById('liveQaVal');
+                    if (el && tot > 0) el.textContent = tot.toLocaleString();
+                }
+            } catch (_) {}
+        });
 
         function setMode(mode, btn) {
             activeMode = mode;
@@ -124,7 +166,7 @@
             const q = document.getElementById('routerQuestion').value.trim();
             if (!q) return;
 
-            showLoading('Searching grounded corpus…');
+            showLoading('Synthesizing grounded answer…');
             try {
                 let endpoint = '/api/route';
                 if (activeMode === 'legal') endpoint = '/api/legal/ask';
@@ -194,10 +236,10 @@
                                 <span>· ${r.latency_ms || data.latency_ms} ms</span>
                             </div>
                         </div>
-                        <div class="primary-answer-text">${escapeHtml(topAns)}</div>
+                        <div class="primary-answer-text">${formatBotReply(topAns)}</div>
                         ${topMatch ? `
                             <div class="primary-answer-source">
-                                <span><strong>Matched:</strong> ${escapeHtml(topMatch.question)}</span>
+                                <span><strong>Primary Reference:</strong> ${escapeHtml(topMatch.question)}</span>
                                 ${topMatch.source ? `<span><strong>Source:</strong> ${escapeHtml(topMatch.source)}</span>` : ''}
                             </div>
                         ` : ''}

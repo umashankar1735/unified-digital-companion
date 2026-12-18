@@ -43,7 +43,7 @@
 
         <div id="liveEvalOutput" style="display: none; margin-bottom: 24px;"></div>
 
-        <section class="kpi-strip" style="margin-top: 0; margin-bottom: 24px;">
+        <section class="kpi-strip" style="margin-bottom: 22px;">
             <div class="kpi-cell">
                 <div class="kpi-val">48.7%</div>
                 <div class="kpi-label">Paper EM (Corpus: 99.6%)</div>
@@ -54,7 +54,7 @@
             </div>
             <div class="kpi-cell">
                 <div class="kpi-val">82.3%</div>
-                <div class="kpi-label">Paper Grounding</div>
+                <div class="kpi-label">Paper Grounding (4.2/5 Audit)</div>
             </div>
             <div class="kpi-cell">
                 <div class="kpi-val">7.9%</div>
@@ -62,117 +62,119 @@
             </div>
         </section>
 
-        <section class="panel">
-            <div class="panel-header">
-                <h3>Table 1: Legal QA System Comparison</h3>
-                <span class="panel-sub">Published Springer Ch. 26 Benchmark vs. Closed-Corpus Match</span>
-            </div>
-            <div class="table-wrap">
-                <table class="data-table" id="comparisonTable">
-                    <thead>
-                        <tr>
-                            <th>Model</th>
-                            <th>EM (%)</th>
-                            <th>F1 (%)</th>
-                            <th>Grounding (%)</th>
-                            <th>Halluc. (%)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>TF-IDF + BERT</td>
-                            <td>38.5</td>
-                            <td>51.2</td>
-                            <td>54.6</td>
-                            <td>19.8</td>
-                        </tr>
-                        <tr>
-                            <td>Dense + Extractive</td>
-                            <td>41.3</td>
-                            <td>55.7</td>
-                            <td>67.1</td>
-                            <td>14.5</td>
-                        </tr>
-                        <tr>
-                            <td>End-to-End LLM</td>
-                            <td>43.8</td>
-                            <td>58.3</td>
-                            <td>54.6</td>
-                            <td>12.2</td>
-                        </tr>
-                        <tr class="highlight-row">
-                            <td><strong>UDC (Proposed — Paper Ch. 26)</strong></td>
-                            <td><strong>48.7</strong></td>
-                            <td><strong>62.4</strong></td>
-                            <td><strong>82.3</strong></td>
-                            <td><strong>7.9</strong></td>
-                        </tr>
-                        <tr>
-                            <td><em>UDC (Extractive Corpus Match)</em></td>
-                            <td><em>99.6</em></td>
-                            <td><em>99.7</em></td>
-                            <td><em>100.0</em></td>
-                            <td><em>0.0</em></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+        <div class="two-col-grid">
+            <section class="panel">
+                <div class="panel-header">
+                    <h3>Table 1: Legal QA System Comparison</h3>
+                    <span class="panel-sub">Paper Ch. 26 vs. Closed Corpus</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table" id="comparisonTable">
+                        <thead>
+                            <tr>
+                                <th>Model</th>
+                                <th>EM (%)</th>
+                                <th>F1 (%)</th>
+                                <th>Grounding (%)</th>
+                                <th>Halluc. (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>TF-IDF + BERT</td>
+                                <td>38.5</td>
+                                <td>51.2</td>
+                                <td>54.6</td>
+                                <td>19.8</td>
+                            </tr>
+                            <tr>
+                                <td>Dense + Extractive</td>
+                                <td>41.3</td>
+                                <td>55.7</td>
+                                <td>67.1</td>
+                                <td>14.5</td>
+                            </tr>
+                            <tr>
+                                <td>End-to-End LLM</td>
+                                <td>43.8</td>
+                                <td>58.3</td>
+                                <td>54.6</td>
+                                <td>12.2</td>
+                            </tr>
+                            <tr class="highlight-row">
+                                <td><strong>UDC (Proposed — Paper Ch. 26)</strong></td>
+                                <td><strong>48.7</strong></td>
+                                <td><strong>62.4</strong></td>
+                                <td><strong>82.3</strong></td>
+                                <td><strong>7.9</strong></td>
+                            </tr>
+                            <tr>
+                                <td><em>UDC (Extractive Corpus Match)</em></td>
+                                <td><em>99.6</em></td>
+                                <td><em>99.7</em></td>
+                                <td><em>100.0</em></td>
+                                <td><em>0.0</em></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
-        <section class="panel">
-            <div class="panel-header">
-                <h3>Table 2: Intent Routing &amp; Latency</h3>
-                <span class="panel-sub">Legal vs. Campus Query Classification</span>
-            </div>
-            <div class="table-wrap">
-                <table class="data-table" id="routingTable">
-                    <thead>
-                        <tr>
-                            <th>Router</th>
-                            <th>Acc. (%)</th>
-                            <th>F1</th>
-                            <th>Escalation (%)</th>
-                            <th>Latency (s)</th>
-                            <th>Throughput (req/s)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>CNN Classifier</td>
-                            <td>90.5</td>
-                            <td>0.88</td>
-                            <td>9.8</td>
-                            <td>0.42</td>
-                            <td>9.5</td>
-                        </tr>
-                        <tr>
-                            <td>BERT Classifier</td>
-                            <td>92.6</td>
-                            <td>0.90</td>
-                            <td>7.3</td>
-                            <td>0.65</td>
-                            <td>8.1</td>
-                        </tr>
-                        <tr>
-                            <td>Rule-Based Router</td>
-                            <td>84.1</td>
-                            <td>0.79</td>
-                            <td>14.6</td>
-                            <td>0.30</td>
-                            <td>10.2</td>
-                        </tr>
-                        <tr class="highlight-row">
-                            <td><strong>Ensemble (UDC)</strong></td>
-                            <td><strong>94.1</strong></td>
-                            <td><strong>0.92</strong></td>
-                            <td><strong>6.2</strong></td>
-                            <td><strong>0.53</strong></td>
-                            <td><strong>11.3</strong></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+            <section class="panel">
+                <div class="panel-header">
+                    <h3>Table 2: Intent Routing &amp; Latency</h3>
+                    <span class="panel-sub">Legal vs. Campus Query Routing</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table" id="routingTable">
+                        <thead>
+                            <tr>
+                                <th>Router</th>
+                                <th>Acc. (%)</th>
+                                <th>F1</th>
+                                <th>Esc. (%)</th>
+                                <th>Lat. (s)</th>
+                                <th>req/s</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>CNN Classifier</td>
+                                <td>90.5</td>
+                                <td>0.88</td>
+                                <td>9.8</td>
+                                <td>0.42</td>
+                                <td>9.5</td>
+                            </tr>
+                            <tr>
+                                <td>BERT Classifier</td>
+                                <td>92.6</td>
+                                <td>0.90</td>
+                                <td>7.3</td>
+                                <td>0.65</td>
+                                <td>8.1</td>
+                            </tr>
+                            <tr>
+                                <td>Rule-Based Router</td>
+                                <td>84.1</td>
+                                <td>0.79</td>
+                                <td>14.6</td>
+                                <td>0.30</td>
+                                <td>10.2</td>
+                            </tr>
+                            <tr class="highlight-row">
+                                <td><strong>Ensemble (UDC)</strong></td>
+                                <td><strong>94.1</strong></td>
+                                <td><strong>0.92</strong></td>
+                                <td><strong>6.2</strong></td>
+                                <td><strong>0.53</strong></td>
+                                <td><strong>11.3</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
 
         <section class="panel">
             <div class="panel-header">
@@ -213,20 +215,6 @@
                 </table>
             </div>
         </section>
-
-        <details class="clean-details">
-            <summary>Live Corpus Retrieval Telemetry (9,763 Legal · 503 Campus)</summary>
-            <div class="info-grid" style="margin-bottom: 10px;">
-                <div class="info-item">
-                    <strong>Legal Corpus (9,763)</strong>
-                    99.6% EM · 99.7% F1 · 9,701 IndicLegalQA + 28 IPC + 10 Proc + 24 Filtered
-                </div>
-                <div class="info-item">
-                    <strong>Campus Corpus (503)</strong>
-                    66.5% EM · 77.6% F1 · RRF BM25 + FAISS + T5 Extractive Fallback
-                </div>
-            </div>
-        </details>
     </main>
 
     <footer class="footer">
