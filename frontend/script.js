@@ -22,7 +22,7 @@ function escapeHtml(value) {
 }
 
 // Fetch wrapper with timeout & clear error surfacing
-async function apiFetch(path, options = {}, timeoutMs = 45000) {
+async function apiFetch(path, options = {}, timeoutMs = 65000) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -47,20 +47,25 @@ async function apiFetch(path, options = {}, timeoutMs = 45000) {
 }
 
 // Silent background health ping to wake free-tier cloud backend & show live status
-async function checkBackendHealth() {
+async function checkBackendHealth(retried = false) {
     const badge = document.getElementById('apiStatusPill');
     if (badge) {
-        badge.textContent = 'RAG API: Connecting...';
+        badge.textContent = retried ? 'RAG API: Waking Cloud Engine (~30s)...' : 'RAG API: Connecting...';
         badge.className = 'api-pill api-waking';
     }
     try {
-        const data = await apiFetch('/health', { method: 'GET', headers: {} }, 25000);
+        const data = await apiFetch('/health', { method: 'GET', headers: {} }, 60000);
         if (badge) {
             badge.textContent = `RAG API: Online (${Number(data.legal_records || 0) + Number(data.university_records || 0)} QA)`;
             badge.className = 'api-pill api-online';
         }
         return data;
     } catch (err) {
+        if (!retried) {
+            return await new Promise(resolve => {
+                setTimeout(() => resolve(checkBackendHealth(true)), 2000);
+            });
+        }
         if (badge) {
             badge.textContent = 'RAG API: Offline / Starting';
             badge.className = 'api-pill api-offline';
