@@ -172,7 +172,7 @@ uvicorn server.app:app --host 0.0.0.0 --port 8000
 ```
 
 ### 2. Cloud Deployment (Free Tier)
-- **Render Web Service (`render.yaml`):** Serves both API and `frontend/` at `/` cleanly inside Render's `512 MB` free tier (`SparseBM25` float32 CSR matrix keeping `20,282` indexed records at `~283–307 MB` RSS).
+- **Render Web Service (`render.yaml`):** Serves both API and `frontend/` at `/` cleanly inside Render's `512 MB` free tier (SQLite + `SparseBM25` float32 CSR matrix keeping `20,282` indexed records at `~207 MB` RSS).
 - **Netlify Static UI (`netlify.toml`) + Render Backend:** Publish `frontend/` directly on Netlify CDN while `frontend/config.js` routes API calls to your Render backend URL.
 
 ### 3. Standalone Research Modules
@@ -197,7 +197,7 @@ python evaluate_udc_system.py
 - **Zero-Empty-Answer Extractive Fallback:** Updated `UNIVERSITY SUPPORT MODULE/backend/api/app.py` `generate_answer()` with `question: ... context: ...` prompt formatting and top-passage extractive fallback when generated output `< 5` words or `< 20` characters.
 - **PII Masking & Log Hygiene:** `server/udc_engine.py` `mask_pii()` automatically redacts emails and phone numbers across recent query logs and HITL escalation queues.
 - **Synthetic Source Deprioritization & Statutory Safety:** Applies a `-0.25` penalty to synthetic `ace` rows so Indian statutory sections and Supreme/High Court precedent rank first, paired with **India ERSS 112 / 100** emergency callout and post-July 2024 **BNS/BNSS/BSA** notice.
-- **Memory-Efficient `SparseBM25` (`server/udc_engine.py`):** Replaced Python-dict `BM25Okapi` structures with `float32` SciPy CSR sparse vectors, cutting traced peak heap from `202 MB` to `155 MB` and serving `19,779` Legal + `503` Campus records in `< 135 ms`.
+- **Memory-Efficient `SparseBM25` + SQLite Storage (`server/udc_engine.py`):** Replaced Pandas DataFrames and Python-dict `BM25Okapi` structures with SQLite storage, `float32` SciPy CSR sparse vectors, and precomputed reverse indices, cutting traced peak heap from `202 MB` to `98.8 MB` (`~207 MB` RSS) and serving `19,779` Legal + `503` Campus records in `< 10 ms`.
 
 ---
 

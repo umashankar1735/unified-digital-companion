@@ -12,6 +12,11 @@ Serves unified REST endpoints for:
 from __future__ import annotations
 
 import os
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+
 from typing import Any, Dict, Optional
 
 import uvicorn
@@ -106,8 +111,8 @@ def health_check() -> Dict[str, Any]:
         "status": "healthy",
         "service": "Unified Digital Companion (UDC) RAG Backend",
         "version": "1.0.0",
-        "legal_records": len(eng.legal_df),
-        "university_records": len(eng.univ_df),
+        "legal_records": eng.legal_count,
+        "university_records": eng.univ_count,
         "loaded_at": eng.loaded_at,
         "cache_entries": len(eng._cache),
         "escalations_logged": len(eng.escalations),
@@ -145,8 +150,7 @@ def search_legal(req: LegalSearchRequest) -> Dict[str, Any]:
 @app.get("/api/v1/categories")
 def legal_categories() -> Dict[str, Any]:
     eng = get_engine()
-    counts = eng.legal_df["category"].value_counts().to_dict()
-    return {"categories": counts, "total": len(eng.legal_df)}
+    return {"categories": dict(eng.legal_cat_counts), "total": eng.legal_count}
 
 
 @app.post("/api/university/ask")
@@ -211,8 +215,8 @@ def rebuild_indices() -> Dict[str, Any]:
     eng.load_indices()
     return {
         "status": "rebuilt",
-        "legal_records": len(eng.legal_df),
-        "university_records": len(eng.univ_df),
+        "legal_records": eng.legal_count,
+        "university_records": eng.univ_count,
         "loaded_at": eng.loaded_at,
     }
 
