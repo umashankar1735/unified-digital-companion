@@ -3,13 +3,13 @@
 
 [![Live Web App](https://img.shields.io/badge/Live%20Web%20App-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://unified-digital-companion.netlify.app/)
 [![RAG API](https://img.shields.io/badge/RAG%20API-Render-46E3B7?style=for-the-badge&logo=render&logoColor=0A3D62)](https://unified-digital-companion.onrender.com/health)
-[![Accepted at Confluence 2026](https://img.shields.io/badge/Publication-Confluence_2026_(Springer_LNEE)-0ea5e9?style=for-the-badge&logo=springer)](Papers/CRC_587.pdf)
+[![Springer LNEE Vol. 1694](https://img.shields.io/badge/Springer_LNEE-Vol._1694_Ch._26-0ea5e9?style=for-the-badge&logo=springer)](https://doi.org/10.1007/978-981-92-6632-6_26)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald?style=for-the-badge)](LICENSE)
 
 > 🌐 **Live Web App (Instant Load):** [unified-digital-companion.netlify.app](https://unified-digital-companion.netlify.app/)  
 > ⚙️ **Cloud RAG API (Render):** [unified-digital-companion.onrender.com](https://unified-digital-companion.onrender.com/health)  
-> **Accepted for publication at the 15th International Conference on Cloud Computing, Data Science & Engineering (Confluence 2026), to be published in *Lecture Notes in Electrical Engineering (LNEE)* by Springer Nature.**
+> 📖 **Published in *Lecture Notes in Electrical Engineering (LNEE)*, Vol. 1694, Chapter 26** (*Advancements in IoT, Networking, and Cloud Computing*, Springer Nature) — **DOI:** [`10.1007/978-981-92-6632-6_26`](https://doi.org/10.1007/978-981-92-6632-6_26)
 
 ---
 
@@ -17,23 +17,34 @@
 
 The **Unified Digital Companion (UDC)** is a multi-agent framework utilizing Retrieval-Augmented Generation (RAG) to provide verified legal awareness, procedural guidance, and institutional support. It addresses the challenge of dispersed, complex statutory information by combining fine-tuned domain-adapted encoders, hybrid dense-sparse vector retrieval, and cross-encoder reranking under zero-hallucination verification gates.
 
-The prototype implements two core domain modules:
-1. **Legal Awareness Module**: Retrieves high-confidence statutory answers from Indian penal codes and legal QA corpora using fine-tuned `InLegalBERT`, exact section-number resolution, and cosine similarity.
-2. **University Support Module**: Fast RAG pipeline answering institutional documentation, compliance, and academic queries via hybrid `BM25` + dense `FAISS` vector search, a fine-tuned `T5` generation model, and confidence-based human-in-the-loop escalation.
+The prototype implements two core domain modules across **10,266 curated records**:
+1. **Legal Awareness Module (`9,763` QA records)**: Retrieves grounded statutory & judicial answers across `IndicLegalQA` (`9,701`), IPC Sections (`28`), verified procedural QA (`10`), and deprioritized synthetic test items (`24`), featuring **India ERSS 112 / 100** safety alerts and an IPC-era vs. post-July 2024 **BNS / BNSS / BSA** verification disclaimer.
+2. **University Support Module (`503` campus FAQs)**: Hybrid `BM25` + dense `FAISS` search fused via **Reciprocal Rank Fusion (RRF)** (`1 / (60 + rank)`), Cross-Encoder reranking, `T5` generation with non-empty extractive passage fallback, PII masking (email/phone redaction), and `0.45` confidence human-in-the-loop escalation.
 
 ---
 
-## 📊 Evaluation & Benchmark Telemetry
+## 📊 Evaluation & Springer LNEE Ch. 26 Telemetry
 
-Evaluated against the **IndicLegalQA** benchmark and institutional corpora:
+### 1. Published Paper End-to-End Benchmarks (Springer LNEE Vol. 1694 · Ch. 26)
 
-| Metric | UDC System | Naive RAG Baseline | Improvement |
-| :--- | :---: | :---: | :---: |
-| **Grounding Accuracy** | **82.3%** | 51.2% | **+31.1%** |
-| **Intent Routing Accuracy** | **94.1%** | 68.4% | **+25.7%** |
-| **F1 Score** | **62.4%** | 44.1% | **+18.3%** |
-| **Hallucination Rate** | **0.0%** | 18.6% | **Zero Hallucination** |
-| **Average End-to-End Latency** | **< 530 ms** | 1,420 ms | **2.6× Faster** |
+| Metric | UDC (Proposed) | End-to-End LLM | Dense + Extractive | TF-IDF + BERT |
+| :--- | :---: | :---: | :---: | :---: |
+| **Exact Match (EM)** | **48.7%** | 43.8% | 41.3% | 38.5% |
+| **F1 Score** | **62.4%** | 58.3% | 55.7% | 51.2% |
+| **Grounding Accuracy** | **82.3%** | 54.6% | 67.1% | 54.6% |
+| **Hallucination Rate** | **7.9%** | 12.2% | 14.5% | 19.8% |
+
+- **Intent Router (Table 2):** Ensemble router achieves **94.1% accuracy**, **0.92 F1**, **6.2% escalation**, **0.53s latency**, and **11.3 req/s** throughput (vs. BERT `92.6%`, CNN `90.5%`, Rule-Based `84.1%`).
+- **Human Expert Audit:** `5` legal experts evaluated `500` sampled answers — **4.2 / 5 correctness** with only **3.4% critical risk flag rate**.
+- **Ablation Study:** Removing Cross-Encoder reranking drops performance by **-6.8 pts**; removing Ensemble Intent Routing drops accuracy by **-7.4 pts**.
+- **Error Audit (`350` analyzed cases):** Partial Hallucination (`88`), Ambiguous Query (`86`), Index Coverage (`70`), Other (`58`), Outdated Law (`48`) across Retrieval (`40`), Reranking (`30`), Generation (`75`), Provenance Scoring (`30`), and Overall System (`175`).
+
+### 2. Closed-Corpus Extractive Lookup (Production Service)
+
+| Module | Corpus Size | Extractive EM | Extractive F1 | Grounding / Fabrication |
+| :--- | :---: | :---: | :---: | :---: |
+| **Legal Awareness RAG** | `9,763` | **99.6%** | **99.7%** | **100% Extractive Grounded / 0.0% Fabricated** |
+| **University Support RAG** | `503` | **66.5%** | **77.6%** | **100% Extractive Grounded / 0.0% Fabricated** |
 
 ---
 
@@ -90,14 +101,16 @@ Verified Answer with Statutory Citation
 ## 📖 Citation
 
 ```bibtex
-@inproceedings{lakshmi2026unified,
+@inproceedings{lakshmi2027unified,
   title     = {Unified Digital Companion: A Scalable AI Framework for Legal Awareness and Contextual Public Support},
   author    = {Lakshmi, S. Gani and Himaja, S. Purva and Shankar, K. Sai Uma and Reddy, P. Mohan and Reddy, P. Kushal Shiva Charith},
-  booktitle = {15th International Conference on Cloud Computing, Data Science and Engineering (Confluence)},
+  booktitle = {Advancements in IoT, Networking, and Cloud Computing},
   series    = {Lecture Notes in Electrical Engineering (LNEE)},
+  volume    = {1694},
+  chapter   = {26},
   publisher = {Springer Nature},
-  year      = {2026},
-  address   = {Amaravati, India}
+  year      = {2027},
+  doi       = {10.1007/978-981-92-6632-6_26}
 }
 ```
 
@@ -175,6 +188,15 @@ cd "UNIVERSITY SUPPORT MODULE/backend" && uvicorn api.app:app --host 0.0.0.0 --p
 ```bash
 python evaluate_udc_system.py
 ```
+
+---
+
+## 🔒 Security, Fusion & Production Hardening Upgrades
+
+- **True Reciprocal Rank Fusion (RRF):** Replaced single-index dense sorting in `UNIVERSITY SUPPORT MODULE/backend/scripts/_utils.py` with RRF (`1.0 / (60.0 + rank)`) across FAISS + BM25 plus macOS mutex/gRPC safety env guards.
+- **Zero-Empty-Answer Extractive Fallback:** Updated `UNIVERSITY SUPPORT MODULE/backend/api/app.py` `generate_answer()` with `question: ... context: ...` prompt formatting and top-passage extractive fallback when generated output `< 5` words or `< 20` characters.
+- **PII Masking & Log Hygiene:** `server/udc_engine.py` `mask_pii()` automatically redacts emails and phone numbers across recent query logs and HITL escalation queues.
+- **Synthetic Source Deprioritization & Statutory Safety:** Applies a `-0.25` penalty to synthetic `ace` rows so Indian statutory sections and Supreme/High Court precedent rank first, paired with **India ERSS 112 / 100** emergency callout and post-July 2024 **BNS/BNSS/BSA** notice.
 
 ---
 

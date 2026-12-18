@@ -7,9 +7,7 @@ from scripts._utils import hybrid_retrieve, compute_confidence
 from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
 from pathlib import Path
 import uvicorn
-import json
 import sys
-import os
 # Add scripts directory to path
 scripts_dir = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.append(str(scripts_dir))
@@ -91,11 +89,15 @@ def generate_fallback_response(question):
                 "representatives who can help direct you to the right department.")
 
 def generate_answer(question, retrieved):
+    if not retrieved:
+        return ""
     ctx = " ".join([r['passage'] for r in retrieved[:3]])
-    prompt = f"Context: {ctx} Question: {question}"
+    prompt = f"question: {question} context: {ctx}"
     inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=512)
     out = model.generate(**inputs, max_length=200, num_beams=3)
-    answer = tokenizer.decode(out[0], skip_special_tokens=True)
+    answer = tokenizer.decode(out[0], skip_special_tokens=True).strip()
+    if len(answer.split()) < 5 or len(answer) < 20:
+        return retrieved[0]['passage']
     return answer
 
 @app.post("/ask")

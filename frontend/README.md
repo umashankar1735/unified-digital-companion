@@ -1,7 +1,7 @@
 # UDC System Frontend Documentation
 
 ## Overview
-Academic/Government-style frontend for the Universal Digital Campus (UDC) system, following strict design specifications for function over aesthetics.
+Academic/Government-style frontend for the Unified Digital Companion (UDC) system (Springer LNEE Vol. 1694, Ch. 26 · DOI: `10.1007/978-981-92-6632-6_26`), following strict design specifications for function over aesthetics.
 
 ## Design Principles
 - **Function over aesthetics**: Predictable layouts, clear hierarchy
@@ -35,8 +35,8 @@ Academic/Government-style frontend for the Universal Digital Campus (UDC) system
   - Query form (textarea + optional category)
   - Criminal keyword warning system
   - Results table (rank, question, answer, category, confidence)
-  - Module statistics (9,763 pairs, EM=99.6%, F1=99.7%)
-  - Dataset breakdown (IPC, IndicLegalQA, Ace Attorney)
+  - Module statistics (9,763 pairs; Corpus EM=99.6%, Paper EM=48.7%)
+  - Dataset breakdown (IndicLegalQA 9,701, IPC 28, Procedural 10, Deprioritized Synthetic 24)
 
 ### 3. University Support Module (university-module.html)
 - **Purpose**: Campus support QA interface
@@ -276,7 +276,7 @@ frontend/
 - Present performance comparison with baselines
 
 ## Contact
-Developer: Umashankar  
+Developer: K. Sai Uma Shankar  
 Project: Final Year B.Tech (CSE)  
-System: Universal Digital Campus (UDC)  
-Conference Paper: CRC_587.pdf
+System: Unified Digital Companion (UDC)  
+Publication: Springer LNEE Vol. 1694, Ch. 26 (`10.1007/978-981-92-6632-6_26`, CRC_587.pdf)

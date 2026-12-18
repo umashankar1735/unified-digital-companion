@@ -1,15 +1,16 @@
 # scripts/5_rag_answer.py
 import os
-# Set threading environment variables BEFORE importing any ML libraries
-# This prevents mutex blocking issues on macOS
-os.environ['OMP_NUM_THREADS'] = '1'
-os.environ['MKL_NUM_THREADS'] = '1'
-os.environ['OPENBLAS_NUM_THREADS'] = '1'
+# Must be set before ANY library loads (faiss, torch, grpc cause macOS mutex deadlock)
 os.environ['KMP_DUPLICATE_LIB_OK'] = 'TRUE'
+os.environ['OMP_NUM_THREADS'] = '1'
+os.environ['TOKENIZERS_PARALLELISM'] = 'false'
+os.environ['GRPC_POLL_STRATEGY'] = 'poll'
+os.environ['GRPC_ENABLE_FORK_SUPPORT'] = '1'
+os.environ['GRPC_DNS_RESOLVER'] = 'native'
+os.environ['GRPC_VERBOSITY'] = 'NONE'
+os.environ['no_proxy'] = '*'
 
-from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
 from pathlib import Path
-import json
 import sys
 
 # Add the scripts directory to the path so we can import _utils
@@ -33,40 +34,68 @@ try:
 except Exception as e:
     log_escalation = None
 
-# Import reranker
-try:
-    from sentence_transformers import CrossEncoder
-    RERANKER_AVAILABLE = True
-    reranker_model = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
-except ImportError:
-    RERANKER_AVAILABLE = False
-    reranker_model = None
+# Import reranker (lazy load to avoid early initialization)
+RERANKER_AVAILABLE = False
+reranker_model = None
+
+def _get_reranker():
+    global RERANKER_AVAILABLE, reranker_model
+    if reranker_model is None and not RERANKER_AVAILABLE:
+        try:
+            from sentence_transformers import CrossEncoder
+            print("Loading reranker model...")
+            reranker_model = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
+            RERANKER_AVAILABLE = True
+            print("Reranker loaded successfully.")
+        except ImportError:
+            RERANKER_AVAILABLE = False
+        except Exception as e:
+            print(f"Warning: Could not load reranker: {e}")
+            RERANKER_AVAILABLE = False
+    return reranker_model
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Try to find the trained model, check both possible locations
-MODEL_DIR_FINAL = ROOT / "models" / "t5_faq_final"
-MODEL_DIR = ROOT / "models" / "t5_faq"
+# Lazy load T5 model
+_tokenizer = None
+_model = None
 
-if MODEL_DIR_FINAL.exists():
-    model_name = str(MODEL_DIR_FINAL)
-elif MODEL_DIR.exists():
-    model_name = str(MODEL_DIR)
-else:
-    model_name = "t5-small"
+def _get_t5_model():
+    global _tokenizer, _model
+    if _tokenizer is None or _model is None:
+        from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+        
+        # Try to find the trained model, check both possible locations
+        MODEL_DIR_FINAL = ROOT / "models" / "t5_faq_final"
+        MODEL_DIR = ROOT / "models" / "t5_faq"
 
-tokenizer = AutoTokenizer.from_pretrained(model_name)
-model = AutoModelForSeq2SeqLM.from_pretrained(model_name)
+        if MODEL_DIR_FINAL.exists():
+            model_name = str(MODEL_DIR_FINAL)
+            print(f"Loading fine-tuned T5 model from {model_name}...")
+        elif MODEL_DIR.exists():
+            model_name = str(MODEL_DIR)
+            print(f"Loading T5 model from {model_name}...")
+        else:
+            model_name = "t5-small"
+            print(f"Loading base model: {model_name}...")
+
+        _tokenizer = AutoTokenizer.from_pretrained(model_name)
+        print("Tokenizer loaded.")
+        _model = AutoModelForSeq2SeqLM.from_pretrained(model_name)
+        print("Model loaded successfully!")
+    
+    return _tokenizer, _model
 
 def rerank_passages(question, candidates):
     """Rerank retrieved passages using CrossEncoder for better relevance"""
-    if not RERANKER_AVAILABLE or not candidates:
+    reranker = _get_reranker()
+    if not RERANKER_AVAILABLE or not candidates or reranker is None:
         return candidates
     
     try:
         # Create question-passage pairs for reranking
         pairs = [[question, c['passage']] for c in candidates]
-        scores = reranker_model.predict(pairs)
+        scores = reranker.predict(pairs)
         
         # Sort by scores (highest first)
         ranked = sorted(zip(candidates, scores), key=lambda x: x[1], reverse=True)
@@ -216,7 +245,10 @@ def generate_answer(question, k=5):
             prompt = f"question: {question} context: {ctx}"
         else:
             prompt = f"question: {question}"
-            
+        
+        # Lazy load the T5 model only when needed
+        tokenizer, model = _get_t5_model()
+        
         inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=512)
         
         # Generate with better parameters

@@ -147,6 +147,16 @@ def tokenize(text: str) -> List[str]:
     return TOKEN_RE.findall((text or "").lower())
 
 
+EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+PHONE_RE = re.compile(r"(?<!\d)(?:\+?\d[\d\s\-]{8,13}\d)(?!\d)")
+
+
+def mask_pii(text: str) -> str:
+    """Redact emails and phone numbers before persisting/returning logs."""
+    cleaned = EMAIL_RE.sub("[REDACTED_EMAIL]", text or "")
+    return PHONE_RE.sub("[REDACTED_PHONE]", cleaned)
+
+
 def _safe_str(val: Any) -> str:
     if val is None or (isinstance(val, float) and np.isnan(val)):
         return ""
@@ -186,7 +196,7 @@ class UDCEngine:
 
     def _log(self, msg: str) -> None:
         ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-        self.recent_logs.append(f"[{ts}] {msg}")
+        self.recent_logs.append(f"[{ts}] {mask_pii(msg)}")
 
     def load_indices(self) -> None:
         t0 = time.perf_counter()
@@ -332,6 +342,10 @@ class UDCEngine:
 
         scores = 0.65 * tfidf_scores + 0.35 * bm25_norm
 
+        # Deprioritize fictional Ace Attorney rows so real statutory/IndicLegalQA answers lead
+        is_ace = self.legal_df["source"].str.lower().str.strip() == "ace"
+        scores = np.where(is_ace.to_numpy(), np.maximum(0.0, scores - 0.25), scores)
+
         # Boost exact IPC / statute section numbers if mentioned
         sections = SECTION_RE.findall(q_clean)
         if not sections:
@@ -385,11 +399,11 @@ class UDCEngine:
         )
         best = matches[0] if matches else None
         safety_disclaimer = (
-            "LEGAL DISCLAIMER: This response is for legal awareness and educational guidance only. "
-            "If this involves an active criminal matter or emergency, please dial 100/112 or consult "
-            "a qualified legal advocate."
+            "LEGAL DISCLAIMER: This response comes from an IPC-era research snapshot (verify post-July 2024 "
+            "BNS/BNSS/BSA statutory updates before formal legal reliance) and is for legal awareness only. "
+            "For active criminal emergencies in India, dial 112 (Emergency Response) or 100, or consult a qualified advocate."
             if is_crim
-            else ""
+            else "Note: IPC/IndicLegalQA research snapshot — verify current post-July 2024 BNS/BNSS/BSA statutes before legal action."
         )
         latency_ms = round((time.perf_counter() - t0) * 1000, 1)
         payload = {
@@ -495,9 +509,9 @@ class UDCEngine:
             self.escalations.appendleft(
                 {
                     "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
-                    "question": q_clean,
+                    "question": mask_pii(q_clean),
                     "confidence": round(top_conf, 4),
-                    "top_snippet": snippet,
+                    "top_snippet": mask_pii(snippet),
                 }
             )
             answer_text = fallback_msg
@@ -577,8 +591,30 @@ class UDCEngine:
 
         legal_cats = self.legal_df["category"].value_counts().to_dict() if not self.legal_df.empty else {}
         univ_cats = self.univ_df["category"].value_counts().to_dict() if not self.univ_df.empty else {}
+        legal_sources = self.legal_df["source"].value_counts().head(6).to_dict() if not self.legal_df.empty else {}
         return {
-            "system_name": paper.get("system_name", "UDC (Universal Digital Campus)"),
+            "system_name": "Unified Digital Companion (UDC)",
+            "publication": {
+                "book": "Advancements in IoT, Networking, and Cloud Computing",
+                "series": "Springer Lecture Notes in Electrical Engineering (LNEE), Vol. 1694",
+                "chapter": "Chapter 26",
+                "doi": "10.1007/978-981-92-6632-6_26",
+                "paper_benchmarks": {
+                    "legal_em": 48.7,
+                    "legal_f1": 62.4,
+                    "grounding_accuracy": 82.3,
+                    "hallucination_rate": 7.9,
+                    "intent_routing_accuracy": 94.1,
+                    "intent_routing_f1": 0.92,
+                    "escalation_rate": 6.2,
+                    "avg_routing_latency_s": 0.53,
+                    "throughput_rps": 11.3,
+                    "human_eval_score": 4.2,
+                    "human_eval_samples": 500,
+                    "critical_risk_flag_rate": 3.4,
+                    "errors_analyzed": 350,
+                },
+            },
             "paper_metrics": paper,
             "complete_evaluation": complete,
             "live_corpus": {
@@ -586,6 +622,7 @@ class UDCEngine:
                 "university_total": int(len(self.univ_df)),
                 "total_records": int(len(self.legal_df) + len(self.univ_df)),
                 "legal_categories": legal_cats,
+                "legal_sources": legal_sources,
                 "university_categories": univ_cats,
                 "loaded_at": self.loaded_at,
                 "escalations_count": len(self.escalations),

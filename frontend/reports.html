@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reports - UDC System</title>
+    <title>Reports - Unified Digital Companion</title>
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
@@ -14,7 +14,7 @@
             <h1 class="project-title">UDC System</h1>
         </div>
         <div class="header-center">
-            <span class="institution">Universal Digital Campus</span>
+            <span class="institution">Unified Digital Companion</span>
         </div>
         <div class="header-right">
             <span class="user-role">Admin</span>
@@ -70,17 +70,17 @@
                 <tbody>
                     <tr>
                         <td><strong>Performance Metrics</strong></td>
-                        <td>EM: 99.6% | F1: 99.7% | Grounding: 100% | Hallucination: 0%</td>
+                        <td>Corpus EM: 99.6% | F1: 99.7% · Springer Paper Ch. 26: 48.7% EM | 62.4% F1 | 82.3% Grounding | 7.9% Hallucination</td>
                         <td><button class="btn-secondary" onclick="downloadLegalMetrics()">Download</button></td>
                     </tr>
                     <tr>
                         <td><strong>Dataset Information</strong></td>
-                        <td>9,763 QA pairs (IPC: 1,500 | IndicLegalQA: 7,413 | Ace Attorney: 850)</td>
+                        <td>9,763 QA pairs (IndicLegalQA: 9,701 | IPC: 28 | Procedural: 10 | Filtered Synthetic: 24)</td>
                         <td><button class="btn-secondary" onclick="downloadLegalDataset()">Download</button></td>
                     </tr>
                     <tr>
                         <td><strong>Model Architecture</strong></td>
-                        <td>InLegalBERT + Semantic Search + Keyword Matching</td>
+                        <td>Legal-BERT + Hybrid RAG + PII Redaction + ERSS 112 Safety Guard</td>
                         <td><button class="btn-secondary" onclick="downloadArchDiagram()">View Diagram</button></td>
                     </tr>
                     <tr>
@@ -116,12 +116,12 @@
                     </tr>
                     <tr>
                         <td><strong>Dataset Information</strong></td>
-                        <td>503 QA pairs (Academic: 28.8% | Hostel: 19.5% | Library: 15.7%...)</td>
+                        <td>503 QA pairs (IT: 20.9% | Library: 20.5% | Sports: 19.9% | Student Affairs: 19.3% | Timetables: 18.5%)</td>
                         <td><button class="btn-secondary" onclick="downloadUniversityDataset()">Download</button></td>
                     </tr>
                     <tr>
                         <td><strong>Retrieval Architecture</strong></td>
-                        <td>Hybrid: BM25 + FAISS + CrossEncoder Reranking</td>
+                        <td>RRF Hybrid: BM25 + FAISS + CrossEncoder Reranking + Extractive Fallback</td>
                         <td><button class="btn-secondary" onclick="downloadArchDiagram()">View Diagram</button></td>
                     </tr>
                     <tr>
@@ -197,7 +197,7 @@
                 <tbody>
                     <tr>
                         <td><strong>CRC_587.pdf</strong></td>
-                        <td>Conference paper submitted with evaluation results</td>
+                        <td>Springer LNEE Vol. 1694 · Chapter 26 (DOI: 10.1007/978-981-92-6632-6_26)</td>
                         <td><span class="status-badge success">Published</span></td>
                         <td><button class="btn-secondary" onclick="openPaper()">View PDF</button></td>
                     </tr>
@@ -267,7 +267,7 @@
             <h3>🎤 Research &amp; Repository Links</h3>
             <div class="info-grid">
                 <div class="info-item">
-                    <strong>Conference Paper:</strong> CRC_587.pdf (Confluence 2026 · Springer LNEE)
+                    <strong>Conference Paper:</strong> CRC_587.pdf (Springer LNEE Vol. 1694 · Ch. 26 · DOI: 10.1007/978-981-92-6632-6_26)
                     <button class="btn-secondary" onclick="openPaper()" style="margin-left: 10px;">Open PDF</button>
                 </div>
                 <div class="info-item">
@@ -280,7 +280,7 @@
 
     <!-- Footer -->
     <footer class="footer">
-        <p>&copy; 2026 Universal Digital Campus System. All rights reserved.</p>
+        <p>&copy; 2026 Unified Digital Companion (UDC) · Springer LNEE Vol. 1694 (DOI: 10.1007/978-981-92-6632-6_26). All rights reserved.</p>
     </footer>
 
     <script src="config.js"></script>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>University Support Module - UDC System</title>
+    <title>University Support Module - Unified Digital Companion</title>
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
@@ -14,7 +14,7 @@
             <h1 class="project-title">UDC System</h1>
         </div>
         <div class="header-center">
-            <span class="institution">Universal Digital Campus</span>
+            <span class="institution">Unified Digital Companion</span>
         </div>
         <div class="header-right">
             <span class="user-role">Admin</span>
@@ -158,13 +158,13 @@
                     </tr>
                     <tr>
                         <td><strong>Retrieval Method</strong></td>
-                        <td>Hybrid</td>
-                        <td>BM25 + FAISS + CrossEncoder Reranker</td>
+                        <td>RRF Hybrid</td>
+                        <td>BM25 + FAISS Reciprocal Rank Fusion + CrossEncoder Reranker</td>
                     </tr>
                     <tr>
                         <td><strong>Model</strong></td>
-                        <td>T5-Small</td>
-                        <td>Fine-tuned on campus FAQs</td>
+                        <td>T5-Small + Fallback</td>
+                        <td>Fine-tuned T5 with extractive passage fallback for empty outputs</td>
                     </tr>
                 </tbody>
             </table>
@@ -175,16 +175,16 @@
             <h3>System Architecture</h3>
             <div class="info-grid">
                 <div class="info-item">
-                    <strong>BM25 Retrieval:</strong> Keyword-based sparse retrieval for exact matching
+                    <strong>BM25 Sparse Retrieval:</strong> Keyword-based BM25 fused via RRF (1 / (60 + rank))
                 </div>
                 <div class="info-item">
-                    <strong>FAISS Dense Retrieval:</strong> Semantic search using embeddings
+                    <strong>FAISS Dense Retrieval:</strong> Normalized L2 semantic embeddings fused via RRF
                 </div>
                 <div class="info-item">
-                    <strong>CrossEncoder Reranking:</strong> ms-marco-MiniLM-L-6-v2 for final ranking
+                    <strong>CrossEncoder Reranking:</strong> ms-marco-MiniLM-L-6-v2 (Paper ablation: -6.8 pts without reranker)
                 </div>
                 <div class="info-item">
-                    <strong>Confidence Threshold:</strong> 0.45 for HITL escalation
+                    <strong>Confidence &amp; Privacy:</strong> 0.45 HITL escalation threshold with automatic email/phone PII redaction
                 </div>
             </div>
         </section>
@@ -238,7 +238,7 @@
 
     <!-- Footer -->
     <footer class="footer">
-        <p>&copy; 2026 Universal Digital Campus System. All rights reserved.</p>
+        <p>&copy; 2026 Unified Digital Companion (UDC) · Springer LNEE Vol. 1694 (DOI: 10.1007/978-981-92-6632-6_26). All rights reserved.</p>
     </footer>
 
     <script src="config.js"></script>

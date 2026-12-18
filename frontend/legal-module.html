@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Legal Awareness Module - UDC System</title>
+    <title>Legal Awareness Module - Unified Digital Companion</title>
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
@@ -14,7 +14,7 @@
             <h1 class="project-title">UDC System</h1>
         </div>
         <div class="header-center">
-            <span class="institution">Universal Digital Campus</span>
+            <span class="institution">Unified Digital Companion</span>
         </div>
         <div class="header-right">
             <span class="user-role">Admin</span>
@@ -43,7 +43,7 @@
         <!-- Page Title -->
         <div class="page-header">
             <h2>⚖️ Legal Awareness Module</h2>
-            <p>Indian Legal Question-Answering System powered by InLegalBERT</p>
+            <p>Indian Legal Question-Answering System powered by Legal-BERT + Hybrid RAG (IPC Snapshot + BNS Advisory)</p>
         </div>
 
         <!-- Query Input Section -->
@@ -92,8 +92,8 @@
             <div id="criminalWarning" class="alert alert-warning" style="display: none;">
                 <span>⚠</span>
                 <div>
-                    <strong>Criminal Query Detected</strong><br>
-                    This query involves criminal matters. Please consult a legal professional for serious cases.
+                    <strong>Criminal / Urgent Safety Notice</strong><br>
+                    This query involves criminal or high-risk matters. In an emergency, call India ERSS <strong>112</strong> (or <strong>100</strong>) and consult a qualified legal professional. Statutory text reflects the IPC-era corpus snapshot — verify current BNS/BNSS/BSA (post-July 2024) equivalents.
                 </div>
             </div>
 
@@ -133,32 +133,32 @@
                     <tr>
                         <td><strong>Total QA Pairs</strong></td>
                         <td>9,763</td>
-                        <td>IPC + IndicLegalQA + Ace Attorney</td>
+                        <td>IndicLegalQA (9,701) + IPC (28) + Procedural (10) + Deprioritized Synthetic (24)</td>
                     </tr>
                     <tr>
-                        <td><strong>Exact Match (EM)</strong></td>
+                        <td><strong>Corpus Retrieval EM</strong></td>
                         <td>99.6%</td>
-                        <td>Percentage of exact answer matches</td>
+                        <td>Internal corpus retrieval match (Springer Ch. 26 benchmark EM: 48.7%)</td>
                     </tr>
                     <tr>
-                        <td><strong>F1 Score</strong></td>
+                        <td><strong>Corpus Retrieval F1</strong></td>
                         <td>99.7%</td>
-                        <td>Token-level similarity score</td>
+                        <td>Internal corpus token overlap (Springer Ch. 26 benchmark F1: 62.4%)</td>
                     </tr>
                     <tr>
-                        <td><strong>Grounding</strong></td>
-                        <td>100.0%</td>
-                        <td>Answers grounded in knowledge base</td>
+                        <td><strong>Groundedness</strong></td>
+                        <td>82.3% (Paper) · 100.0% (Extractive)</td>
+                        <td>Answers cited & grounded directly in retrieved legal passages</td>
                     </tr>
                     <tr>
                         <td><strong>Hallucination Rate</strong></td>
-                        <td>0.0%</td>
-                        <td>No fabricated information</td>
+                        <td>7.9% (Paper) · 0.0% (Extractive)</td>
+                        <td>Extractive statutory retrieval prevents ungrounded fabrication</td>
                     </tr>
                     <tr>
-                        <td><strong>Model</strong></td>
-                        <td>InLegalBERT</td>
-                        <td>Fine-tuned legal language model</td>
+                        <td><strong>Model Stack</strong></td>
+                        <td>Legal-BERT + Hybrid RAG</td>
+                        <td>Legal-BERT/BM25 retrieval with synthetic-source deprioritization</td>
                     </tr>
                 </tbody>
             </table>
@@ -169,16 +169,16 @@
             <h3>Dataset Information</h3>
             <div class="info-grid">
                 <div class="info-item">
-                    <strong>IPC Dataset:</strong> 1,500 questions on Indian Penal Code sections
+                    <strong>IndicLegalQA:</strong> 9,701 Supreme Court &amp; High Court legal QA pairs
                 </div>
                 <div class="info-item">
-                    <strong>IndicLegalQA:</strong> 7,413 legal questions from Indian legal domain
+                    <strong>IPC Statutes:</strong> 28 key IPC sections (IPC-era snapshot; verify BNS/BNSS/BSA post-July 2024)
                 </div>
                 <div class="info-item">
-                    <strong>Ace Attorney:</strong> 850 procedural law questions
+                    <strong>Procedural &amp; Filtered:</strong> 10 verified procedural QA + 24 deprioritized synthetic test items (9,763 total)
                 </div>
                 <div class="info-item">
-                    <strong>Last Updated:</strong> 2026-01-27
+                    <strong>Safety &amp; Privacy:</strong> PII redaction enabled · Emergency ERSS 112 / 100 guidance
                 </div>
             </div>
         </section>
@@ -186,7 +186,7 @@
 
     <!-- Footer -->
     <footer class="footer">
-        <p>&copy; 2026 Universal Digital Campus System. All rights reserved.</p>
+        <p>&copy; 2026 Unified Digital Companion (UDC) · Springer LNEE Vol. 1694 (DOI: 10.1007/978-981-92-6632-6_26). All rights reserved.</p>
     </footer>
 
     <script src="config.js"></script>

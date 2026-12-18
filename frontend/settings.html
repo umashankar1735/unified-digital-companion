@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Settings - UDC System</title>
+    <title>Settings - Unified Digital Companion</title>
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
@@ -14,7 +14,7 @@
             <h1 class="project-title">UDC System</h1>
         </div>
         <div class="header-center">
-            <span class="institution">Universal Digital Campus</span>
+            <span class="institution">Unified Digital Companion</span>
         </div>
         <div class="header-right">
             <span class="user-role">Admin</span>
@@ -52,19 +52,19 @@
             <table class="data-table">
                 <tr>
                     <td><strong>System Name:</strong></td>
-                    <td>UDC (Universal Digital Campus)</td>
+                    <td>UDC (Unified Digital Companion)</td>
                 </tr>
                 <tr>
                     <td><strong>Version:</strong></td>
-                    <td>1.0.0 (Production)</td>
+                    <td>2.0.0 (Springer LNEE Ch. 26 · Production)</td>
                 </tr>
                 <tr>
-                    <td><strong>Last Updated:</strong></td>
-                    <td>2026-01-27 15:14:33</td>
+                    <td><strong>Publication DOI:</strong></td>
+                    <td>10.1007/978-981-92-6632-6_26 (LNEE Vol. 1694, Advancements in IoT, Networking, and Cloud Computing)</td>
                 </tr>
                 <tr>
-                    <td><strong>Developer:</strong></td>
-                    <td>Umashankar (Final Year Project)</td>
+                    <td><strong>Authors:</strong></td>
+                    <td>S. Gani Lakshmi, S. Purva Himaja, K. Sai Uma Shankar (Corresponding), P. Mohan Reddy, P. Kushal Shiva Charith Reddy</td>
                 </tr>
                 <tr>
                     <td><strong>Institution:</strong></td>
@@ -250,21 +250,21 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td>IPC Legal QA</td>
-                        <td>Legal Awareness</td>
-                        <td>1,500</td>
-                        <td>2026-01-20</td>
-                    </tr>
-                    <tr>
                         <td>IndicLegalQA</td>
                         <td>Legal Awareness</td>
-                        <td>7,413</td>
+                        <td>9,701</td>
                         <td>2026-01-20</td>
                     </tr>
                     <tr>
-                        <td>Ace Attorney Dataset</td>
+                        <td>IPC Statutes (IPC-Era Snapshot)</td>
                         <td>Legal Awareness</td>
-                        <td>850</td>
+                        <td>28</td>
+                        <td>2026-01-20</td>
+                    </tr>
+                    <tr>
+                        <td>Procedural &amp; Filtered Synthetic</td>
+                        <td>Legal Awareness</td>
+                        <td>34 (10 + 24)</td>
                         <td>2026-01-20</td>
                     </tr>
                     <tr>
@@ -281,23 +281,23 @@
         <section class="content-section">
             <h3>ℹ️ About This Project</h3>
             <div style="line-height: 1.8;">
-                <p><strong>Project Title:</strong> Universal Digital Campus (UDC) - An Intelligent Multi-Domain Question Answering System</p>
+                <p><strong>Project Title:</strong> Unified Digital Companion (UDC): A Scalable AI Framework for Legal Awareness and Contextual Public Support</p>
                 
-                <p><strong>Objective:</strong> To develop a comprehensive RAG-based question answering system that addresses both legal awareness and university campus support queries with high accuracy and zero hallucination.</p>
+                <p><strong>Objective:</strong> To develop a scalable, PII-safe RAG framework addressing legal awareness and contextual campus/public support with verifiable citations and human-in-the-loop escalation.</p>
                 
                 <p><strong>Key Features:</strong></p>
                 <ul style="margin-left: 20px; margin-top: 10px;">
-                    <li>Dual-module architecture for legal and campus support domains</li>
-                    <li>Fine-tuned InLegalBERT model achieving 99.6% Exact Match accuracy</li>
-                    <li>Hybrid retrieval system combining BM25 and FAISS with CrossEncoder reranking</li>
-                    <li>Ensemble-based intent routing with 94.1% accuracy</li>
-                    <li>Zero hallucination rate through grounded answer generation</li>
-                    <li>Production-ready REST APIs with Docker deployment</li>
+                    <li>Dual-module RAG architecture for Indian legal awareness and campus support</li>
+                    <li>Springer Ch. 26 published benchmark: 48.7% EM, 62.4% F1, 82.3% grounding, 7.9% hallucination (99.6% closed-corpus EM)</li>
+                    <li>Reciprocal Rank Fusion (RRF) across BM25 and FAISS with CrossEncoder reranking</li>
+                    <li>Ensemble-based intent routing achieving 94.1% accuracy (0.92 F1, 6.2% escalation)</li>
+                    <li>Automatic PII redaction (email/phone) + India ERSS 112 emergency &amp; BNS verification notices</li>
+                    <li>Free-tier lifetime deployment on Netlify (frontend) + Render FastAPI (backend)</li>
                 </ul>
                 
-                <p style="margin-top: 15px;"><strong>Research Contribution:</strong> This system demonstrates that domain-specific fine-tuning combined with hybrid retrieval significantly outperforms general-purpose LLMs and baseline RAG systems in specialized QA tasks.</p>
+                <p style="margin-top: 15px;"><strong>Research Contribution:</strong> Evaluated by 5 legal experts across 500 sampled answers (4.2/5 correctness, 3.4% critical risk flag rate) with component ablations demonstrating -6.8 pts (reranker) and -7.4 pts (router) drops.</p>
                 
-                <p style="margin-top: 15px;"><strong>Publication:</strong> Conference Paper CRC_587.pdf submitted with comprehensive evaluation results.</p>
+                <p style="margin-top: 15px;"><strong>Publication:</strong> Published in Springer LNEE Vol. 1694, Chapter 26 (<em>Advancements in IoT, Networking, and Cloud Computing</em>), DOI: <code>10.1007/978-981-92-6632-6_26</code>.</p>
             </div>
         </section>
 
@@ -316,7 +316,7 @@
 
     <!-- Footer -->
     <footer class="footer">
-        <p>&copy; 2026 Universal Digital Campus System. All rights reserved.</p>
+        <p>&copy; 2026 Unified Digital Companion (UDC) · Springer LNEE Vol. 1694 (DOI: 10.1007/978-981-92-6632-6_26). All rights reserved.</p>
     </footer>
 
     <script src="config.js"></script>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analysis & Evaluation - UDC System</title>
+    <title>Analysis & Evaluation - Unified Digital Companion</title>
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
@@ -14,7 +14,7 @@
             <h1 class="project-title">UDC System</h1>
         </div>
         <div class="header-center">
-            <span class="institution">Universal Digital Campus</span>
+            <span class="institution">Unified Digital Companion</span>
         </div>
         <div class="header-right">
             <span class="user-role">Admin</span>
@@ -43,7 +43,7 @@
         <!-- Page Title -->
         <div class="page-header">
             <h2>📊 Performance Analysis & Evaluation</h2>
-            <p>Comprehensive evaluation metrics matching published research paper (CRC_587.pdf)</p>
+            <p>Springer LNEE Vol. 1694 Chapter 26 (DOI: 10.1007/978-981-92-6632-6_26) benchmarks vs. live corpus retrieval</p>
         </div>
 
         <!-- Action Buttons -->
@@ -93,14 +93,22 @@
                         <td>12.2</td>
                     </tr>
                     <tr style="background-color: #E8F5E9;">
-                        <td><strong>UDC (Proposed)</strong></td>
-                        <td><strong>99.6</strong></td>
-                        <td><strong>99.7</strong></td>
-                        <td><strong>100.0</strong></td>
-                        <td><strong>0.0</strong></td>
+                        <td><strong>UDC (Proposed — Paper Ch. 26)</strong></td>
+                        <td><strong>48.7</strong></td>
+                        <td><strong>62.4</strong></td>
+                        <td><strong>82.3</strong></td>
+                        <td><strong>7.9</strong></td>
+                    </tr>
+                    <tr>
+                        <td><em>UDC (Extractive Corpus Match)</em></td>
+                        <td><em>99.6</em></td>
+                        <td><em>99.7</em></td>
+                        <td><em>100.0</em></td>
+                        <td><em>0.0</em></td>
                     </tr>
                 </tbody>
             </table>
+            <p style="margin-top: 10px; font-size: 13px; color: #555;"><em>Note:</em> Row 5 reports held-out end-to-end QA benchmarks from Springer LNEE Vol. 1694 Ch. 26; Row 6 reflects closed-corpus extractive retrieval match across the 9,763-record legal knowledge base.</p>
         </section>
 
         <!-- Table 2: Intent Routing Performance -->
@@ -158,7 +166,7 @@
         <section class="content-section">
             <h3>Module-Specific Performance Metrics</h3>
             
-            <h4 style="margin-top: 20px; color: #0A3D62;">⚖️ Legal Awareness Module</h4>
+            <h4 style="margin-top: 20px; color: #0A3D62;">⚖️ Legal Awareness Module (Live Extractive Corpus Retrieval)</h4>
             <table class="data-table">
                 <thead>
                     <tr>
@@ -196,7 +204,7 @@
                 </tbody>
             </table>
 
-            <h4 style="margin-top: 30px; color: #0A3D62;">🎓 University Support Module</h4>
+            <h4 style="margin-top: 30px; color: #0A3D62;">🎓 University Support Module (Live Extractive Corpus Retrieval)</h4>
             <table class="data-table">
                 <thead>
                     <tr>
@@ -237,13 +245,49 @@
 
         <!-- Technical Details -->
         <section class="content-section">
+            <h3>Springer Ch. 26 Human Eval, Ablation &amp; Error Audit</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Study Dimension</th>
+                        <th>Measured Result</th>
+                        <th>Scope &amp; Breakdown</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Human Legal Expert Eval</strong></td>
+                        <td>4.2 / 5 Correctness · 3.4% Critical Risk</td>
+                        <td>5 legal experts auditing 500 sampled UDC responses</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ablation — No Cross-Encoder</strong></td>
+                        <td>-6.8 pts Grounding / EM drop</td>
+                        <td>Removing CrossEncoder reranking degrades precision across multi-clause policies</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ablation — No Ensemble Router</strong></td>
+                        <td>-7.4 pts Routing Accuracy drop</td>
+                        <td>Single-classifier routing increases misrouted escalations</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Error Analysis (350 Total)</strong></td>
+                        <td>88 Partial Halluc. · 86 Ambiguous · 70 Coverage · 58 Other · 48 Outdated Law</td>
+                        <td>Components: Retrieval (40), Reranking (30), Generation (75), Provenance (30), Overall System (175)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Technical Details -->
+        <section class="content-section">
             <h3>Technical Implementation Details</h3>
             <div class="info-grid">
                 <div class="info-item">
-                    <strong>Legal Module Model:</strong> InLegalBERT (Fine-tuned on 9,763 samples)
+                    <strong>Legal Module Model:</strong> Legal-BERT + Hybrid RAG (9,763 records: 9,701 Indic + 28 IPC + 10 Proc + 24 filtered)
                 </div>
                 <div class="info-item">
-                    <strong>University Module Model:</strong> T5-Small + Hybrid Retrieval (BM25 + FAISS)
+                    <strong>University Module Model:</strong> T5-Small + RRF Hybrid Retrieval (BM25 + FAISS + Extractive Fallback)
                 </div>
                 <div class="info-item">
                     <strong>Reranker:</strong> CrossEncoder ms-marco-MiniLM-L-6-v2
@@ -252,10 +296,10 @@
                     <strong>Embedding Model:</strong> sentence-transformers/all-MiniLM-L6-v2
                 </div>
                 <div class="info-item">
-                    <strong>Training Epochs:</strong> 3 epochs with batch size 16
+                    <strong>Publication Reference:</strong> Springer LNEE Vol. 1694 · Ch. 26 (DOI: 10.1007/978-981-92-6632-6_26)
                 </div>
                 <div class="info-item">
-                    <strong>Evaluation Samples:</strong> 500 (Legal), 200 (University)
+                    <strong>Evaluation Samples:</strong> 500 Human-Audited (Paper) · 503 Campus FAQs · Live Benchmark Above
                 </div>
             </div>
         </section>
@@ -266,13 +310,13 @@
             <div class="alert alert-success">
                 <span>✓</span>
                 <div>
-                    <strong>Superior Performance:</strong> UDC system achieves 99.6% EM and 99.7% F1 on Legal module, significantly outperforming baseline methods (TF-IDF+BERT: 38.5% EM, End-to-End LLM: 43.8% EM).
+                    <strong>Published Benchmark Superiority:</strong> In Springer LNEE Ch. 26 end-to-end testing, UDC achieves 48.7% EM, 62.4% F1, 82.3% grounding, and lowers hallucination to 7.9% (outperforming TF-IDF+BERT: 38.5% EM, 19.8% hallucination), with 99.6% EM on closed-corpus extractive lookup.
                 </div>
             </div>
             <div class="alert alert-success">
                 <span>✓</span>
                 <div>
-                    <strong>Zero Hallucination:</strong> Both modules demonstrate 100% grounding with 0% hallucination rate, ensuring reliable and trustworthy responses.
+                    <strong>Grounded Responses &amp; Safety:</strong> Extractive statutory fallback prevents fabrication, while automatic PII masking and India ERSS 112 / IPC-vs-BNS warnings protect criminal-law users.
                 </div>
             </div>
             <div class="alert alert-success">
@@ -315,7 +359,7 @@
 
     <!-- Footer -->
     <footer class="footer">
-        <p>&copy; 2026 Universal Digital Campus System. All rights reserved.</p>
+        <p>&copy; 2026 Unified Digital Companion (UDC) · Springer LNEE Vol. 1694 (DOI: 10.1007/978-981-92-6632-6_26). All rights reserved.</p>
     </footer>
 
     <script src="config.js"></script>

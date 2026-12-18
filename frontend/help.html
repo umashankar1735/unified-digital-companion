@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Help & Documentation - UDC System</title>
+    <title>Help & Documentation - Unified Digital Companion</title>
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
@@ -14,7 +14,7 @@
             <h1 class="project-title">UDC System</h1>
         </div>
         <div class="header-center">
-            <span class="institution">Universal Digital Campus</span>
+            <span class="institution">Unified Digital Companion</span>
         </div>
         <div class="header-right">
             <span class="user-role">Admin</span>
@@ -62,23 +62,23 @@
         <section class="content-section" id="getting-started">
             <h3>🚀 Getting Started</h3>
             <div style="line-height: 1.8;">
-                <h4>What is UDC System?</h4>
-                <p>The Universal Digital Campus (UDC) is an intelligent question answering system that provides accurate responses for:</p>
+                <h4>What is Unified Digital Companion (UDC)?</h4>
+                <p>The Unified Digital Companion (UDC) — published in Springer LNEE Vol. 1694, Chapter 26 — is an intelligent RAG-based question answering framework for:</p>
                 <ul style="margin-left: 20px; margin-top: 10px;">
-                    <li><strong>Legal Awareness:</strong> Indian Penal Code (IPC) sections, legal procedures, and case law</li>
-                    <li><strong>University Support:</strong> Campus facilities, academic policies, hostel information, and administrative procedures</li>
+                    <li><strong>Legal Awareness:</strong> Indian Penal Code (IPC-era snapshot with BNS/BNSS/BSA verification advisory), procedural queries, and IndicLegalQA case law</li>
+                    <li><strong>University Support:</strong> Campus facilities, academic policies, hostel information, and administrative procedures with HITL escalation &amp; PII redaction</li>
                 </ul>
 
                 <h4 style="margin-top: 20px;">System Architecture</h4>
                 <p>UDC uses a dual-module RAG (Retrieval-Augmented Generation) architecture:</p>
                 <ol style="margin-left: 20px; margin-top: 10px;">
-                    <li><strong>Intent Routing:</strong> Automatically classifies queries as legal or campus-related</li>
-                    <li><strong>Legal Module:</strong> Uses fine-tuned InLegalBERT for legal question answering</li>
-                    <li><strong>University Module:</strong> Employs hybrid retrieval (BM25 + FAISS) with T5 generation</li>
-                    <li><strong>Response Generation:</strong> Produces grounded answers with source attribution</li>
+                    <li><strong>Intent Routing:</strong> Ensemble classifier routes queries (94.1% accuracy, 6.2% escalation)</li>
+                    <li><strong>Legal Module:</strong> Uses Legal-BERT + Hybrid RAG across 9,763 records with ERSS 112/100 safety alerts</li>
+                    <li><strong>University Module:</strong> Employs RRF Hybrid Retrieval (BM25 + FAISS) + CrossEncoder + T5 extractive fallback</li>
+                    <li><strong>Response Generation:</strong> Produces citation-grounded primary answers with confidence scoring and PII masking</li>
                 </ol>
 
-                <h4 style="margin-top: 20px;">Key Performance Metrics</h4>
+                <h4 style="margin-top: 20px;">Key Performance Metrics (Closed-Corpus Extractive · vs. Springer Ch. 26: 48.7% EM / 62.4% F1 / 82.3% Grounding / 7.9% Hallucination)</h4>
                 <table class="data-table" style="margin-top: 10px;">
                     <thead>
                         <tr>
@@ -199,7 +199,7 @@
 
             <div style="margin-top: 20px;">
                 <h4>Q7: How do I cite this system in my research?</h4>
-                <p style="margin-left: 20px; line-height: 1.8;">Reference the published conference paper: "Universal Digital Campus: An Intelligent Multi-Domain Question Answering System" (CRC_587.pdf). Download citation from <a href="reports.html">Reports</a> page.</p>
+                <p style="margin-left: 20px; line-height: 1.8;">Cite the published Springer chapter: "Unified Digital Companion: A Scalable AI Framework for Legal Awareness and Contextual Public Support", in <em>Advancements in IoT, Networking, and Cloud Computing</em>, LNEE Vol. 1694, Chapter 26, DOI: <code>10.1007/978-981-92-6632-6_26</code> (download BibTeX/PDF from <a href="reports.html">Reports</a>).</p>
             </div>
 
             <div style="margin-top: 20px;">
@@ -326,7 +326,7 @@
                     <strong>Department:</strong> Computer Science & Engineering
                 </div>
                 <div class="info-item">
-                    <strong>Project Type:</strong> Final Year Research (Confluence 2026)
+                    <strong>Publication:</strong> Springer LNEE Vol. 1694 · Ch. 26 (DOI: 10.1007/978-981-92-6632-6_26)
                 </div>
                 <div class="info-item">
                     <strong>Documentation:</strong> <a href="reports.html">Download Technical Docs</a>
@@ -371,7 +371,7 @@
 
     <!-- Footer -->
     <footer class="footer">
-        <p>&copy; 2026 Universal Digital Campus System. All rights reserved.</p>
+        <p>&copy; 2026 Unified Digital Companion (UDC) · Springer LNEE Vol. 1694 (DOI: 10.1007/978-981-92-6632-6_26). All rights reserved.</p>
     </footer>
 
     <script src="config.js"></script>
