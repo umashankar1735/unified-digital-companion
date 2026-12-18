@@ -3,249 +3,157 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>University Support Module - Unified Digital Companion</title>
+    <title>Campus Support — Unified Digital Companion</title>
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <!-- Header -->
-    <header class="header">
-        <div class="header-left">
-            <h1 class="project-title">UDC System</h1>
-        </div>
-        <div class="header-center">
-            <span class="institution">Unified Digital Companion</span>
-        </div>
-        <div class="header-right">
-            <span class="user-role">Admin</span>
-            <button class="btn-secondary" onclick="logout()">Logout</button>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="index.html" class="brand">
+                <span class="brand-mark">U</span>
+                <span>Unified Digital Companion</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary Navigation">
+                <a href="index.html" class="nav-link">Ask</a>
+                <a href="legal-module.html" class="nav-link">Legal</a>
+                <a href="university-module.html" class="nav-link active">Campus</a>
+                <a href="analysis.html" class="nav-link">Metrics</a>
+                <a href="reports.html" class="nav-link">Reports</a>
+                <a href="settings.html" class="nav-link">Settings</a>
+                <a href="help.html" class="nav-link">Help</a>
+            </nav>
+            <div class="topbar-right">
+                <span id="apiStatusPill" class="api-pill api-waking">Connecting…</span>
+            </div>
         </div>
     </header>
 
-    <!-- Navigation -->
-    <nav class="navigation">
-        <a href="index.html" class="nav-link">Dashboard</a>
-        <a href="legal-module.html" class="nav-link">Legal Awareness</a>
-        <a href="university-module.html" class="nav-link active">University Support</a>
-        <a href="analysis.html" class="nav-link">Analysis</a>
-        <a href="reports.html" class="nav-link">Reports</a>
-        <a href="settings.html" class="nav-link">Settings</a>
-        <a href="help.html" class="nav-link">Help</a>
-    </nav>
-
-    <!-- Main Content -->
-    <main class="main-content">
-        <!-- Breadcrumbs -->
-        <div class="breadcrumbs">
-            <span><a href="index.html">Home</a></span> / <span class="current">University Support Module</span>
-        </div>
-
-        <!-- Page Title -->
+    <main class="main-content narrow">
         <div class="page-header">
-            <h2>🎓 University Support Module</h2>
-            <p>Campus Knowledge System with Hybrid Retrieval (BM25 + FAISS + Reranker)</p>
+            <div>
+                <h1>Campus Support</h1>
+                <p>Hybrid BM25 + FAISS RRF retrieval across 503 institutional FAQs · CrossEncoder + T5 fallback</p>
+            </div>
+            <span class="status-badge neutral">0.45 HITL · PII Masked</span>
         </div>
 
-        <!-- Query Input Section -->
-        <section class="content-section">
-            <h3>Ask a Campus Question</h3>
-            
-            <form id="campusQueryForm" onsubmit="submitCampusQuery(event)">
-                <div class="form-group">
-                    <label class="form-label required" for="campusQuestion">Enter your question</label>
-                    <textarea 
-                        id="campusQuestion" 
-                        class="form-textarea" 
-                        placeholder="E.g., What are the library timings? How can I access Wi-Fi support?"
-                        required
-                    ></textarea>
-                    <div class="chip-row">
-                        <button type="button" class="sample-chip" onclick="setCampusSample('Where is the Central Library and what are its timings?')">Library Timings</button>
-                        <button type="button" class="sample-chip" onclick="setCampusSample('How can I access Wi-Fi or IT support on campus?')">Wi-Fi &amp; ICTS</button>
-                        <button type="button" class="sample-chip" onclick="setCampusSample('When are the gym and playfields open?')">Sports &amp; Gym</button>
-                        <button type="button" class="sample-chip" onclick="setCampusSample('Can I get my personal bank loan statement from Student Council?')">Test Escalation (OOD)</button>
-                    </div>
+        <form id="campusQueryForm" class="composer" onsubmit="submitCampusQuery(event)">
+            <textarea
+                id="campusQuestion"
+                class="composer-textarea"
+                placeholder="Ask about library timings, ICTS Wi-Fi, sports facilities, or academic calendars…"
+                onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); document.getElementById('campusQueryForm').requestSubmit();}"
+                required
+            ></textarea>
+            <div class="composer-bar">
+                <select id="campusCategory" class="form-select compact" aria-label="Campus Category">
+                    <option value="">All Categories</option>
+                    <option value="IT Facilities & Support">IT Facilities &amp; Support</option>
+                    <option value="Library & Learning Resources">Library &amp; Learning</option>
+                    <option value="Sports & Physical Education">Sports &amp; Gym</option>
+                    <option value="Student Council & Student Affairs">Student Affairs</option>
+                    <option value="Timetables & Calendars">Timetables &amp; Calendars</option>
+                    <option value="General Campus Information">General Campus</option>
+                </select>
+                <div class="action-buttons">
+                    <button type="button" class="btn-ghost" onclick="clearCampusForm()">Clear</button>
+                    <button type="submit" class="btn-primary">Search Campus →</button>
                 </div>
+            </div>
+        </form>
 
-                <div class="form-group">
-                    <label class="form-label" for="campusCategory">Category (Optional)</label>
-                    <select id="campusCategory" class="form-select">
-                        <option value="">All Categories</option>
-                        <option value="IT Facilities & Support">IT Facilities &amp; Support</option>
-                        <option value="Library & Learning Resources">Library &amp; Learning Resources</option>
-                        <option value="Sports & Physical Education">Sports &amp; Physical Education</option>
-                        <option value="Student Council & Student Affairs">Student Council &amp; Student Affairs</option>
-                        <option value="Timetables & Calendars">Timetables &amp; Calendars</option>
-                        <option value="General Campus Information">General Campus Information</option>
-                    </select>
-                </div>
+        <div class="chip-row">
+            <button type="button" class="sample-chip" onclick="setCampusSample('Where is the Central Library and what are its timings?')">Library Timings</button>
+            <button type="button" class="sample-chip" onclick="setCampusSample('How can I access Wi-Fi or IT support on campus?')">Wi-Fi &amp; ICTS</button>
+            <button type="button" class="sample-chip" onclick="setCampusSample('When are the gym and playfields open?')">Sports &amp; Gym</button>
+            <button type="button" class="sample-chip" onclick="setCampusSample('Can I get my personal bank loan statement from Student Council?')">Test Escalation (OOD)</button>
+        </div>
 
-                <button type="submit" class="btn-primary">Submit Query</button>
-                <button type="button" class="btn-secondary" onclick="clearCampusForm()">Clear</button>
-            </form>
-        </section>
-
-        <!-- Results Section -->
-        <section class="content-section" id="campusResultsSection" style="display: none;">
-            <h3>Query Results</h3>
-            
-            <div id="confidenceInfo" class="alert alert-success" style="display: none;">
-                <span>✓</span>
+        <section id="campusResultsSection" class="result-block" style="display: none;">
+            <div id="confidenceInfo" class="alert alert-warning" style="display: none;">
                 <div id="confidenceMessage"></div>
             </div>
 
             <div id="primaryCampusAnswer"></div>
 
             <details class="evidence-details" id="campusEvidenceDetails">
-                <summary id="campusEvidenceSummary">View Supporting Retrieved Passages</summary>
-                <table class="data-table" id="campusResultsTable">
+                <summary id="campusEvidenceSummary">Supporting Retrieved Passages</summary>
+                <div class="table-wrap">
+                    <table class="data-table" id="campusResultsTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Question</th>
+                                <th>Answer</th>
+                                <th>Category</th>
+                                <th>Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="campusResultsTableBody"></tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 10px;">
+                    <button type="button" class="btn-secondary" onclick="exportTableToCSV('campusResultsTable', 'campus_results.csv')">Export CSV</button>
+                </div>
+            </details>
+        </section>
+
+        <details class="clean-details" style="margin-top: 28px;">
+            <summary>Hybrid RRF Architecture &amp; Category Distribution (503 FAQ)</summary>
+            <div class="info-grid" style="margin-bottom: 14px;">
+                <div class="info-item">
+                    <strong>RRF Fusion</strong>
+                    BM25 + FAISS ranks merged via 1 / (60 + rank)
+                </div>
+                <div class="info-item">
+                    <strong>Reranker &amp; Generator</strong>
+                    CrossEncoder MiniLM + T5 extractive fallback
+                </div>
+                <div class="info-item">
+                    <strong>Retrieval Scores</strong>
+                    66.5% EM · 77.6% F1 · 0% fabricated claims
+                </div>
+                <div class="info-item">
+                    <strong>Safety &amp; HITL</strong>
+                    0.45 confidence gate + automatic email/phone PII masking
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
                     <thead>
-                        <tr>
-                            <th>Rank</th>
-                            <th>Question</th>
-                            <th>Answer</th>
-                            <th>Category</th>
-                            <th>Relevance</th>
-                        </tr>
+                        <tr><th>Category</th><th>Pairs</th><th>Share</th></tr>
                     </thead>
-                    <tbody id="campusResultsTableBody">
-                        <!-- Results will be inserted here -->
+                    <tbody>
+                        <tr><td>IT Facilities &amp; Support</td><td>105</td><td>20.9%</td></tr>
+                        <tr><td>Library &amp; Learning Resources</td><td>103</td><td>20.5%</td></tr>
+                        <tr><td>Sports &amp; Physical Education</td><td>100</td><td>19.9%</td></tr>
+                        <tr><td>Student Council &amp; Student Affairs</td><td>97</td><td>19.3%</td></tr>
+                        <tr><td>Timetables &amp; Calendars</td><td>93</td><td>18.5%</td></tr>
+                        <tr><td>General Campus Information</td><td>5</td><td>1.0%</td></tr>
                     </tbody>
                 </table>
-            </details>
-
-            <div class="action-buttons" style="margin-top: 20px;">
-                <button class="btn-secondary" onclick="exportTableToCSV('campusResultsTable', 'campus_results.csv')">Export Results</button>
             </div>
-        </section>
-
-        <!-- Module Statistics -->
-        <section class="content-section">
-            <h3>Module Statistics</h3>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Metric</th>
-                        <th>Value</th>
-                        <th>Description</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Total FAQ Pairs</strong></td>
-                        <td>503</td>
-                        <td>Campus-specific questions and answers</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Exact Match (EM)</strong></td>
-                        <td>66.5%</td>
-                        <td>Percentage of exact answer matches</td>
-                    </tr>
-                    <tr>
-                        <td><strong>F1 Score</strong></td>
-                        <td>77.6%</td>
-                        <td>Token-level similarity score</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Grounding</strong></td>
-                        <td>100.0%</td>
-                        <td>All answers from verified sources</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Hallucination Rate</strong></td>
-                        <td>0.0%</td>
-                        <td>No fabricated information</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Retrieval Method</strong></td>
-                        <td>RRF Hybrid</td>
-                        <td>BM25 + FAISS Reciprocal Rank Fusion + CrossEncoder Reranker</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Model</strong></td>
-                        <td>T5-Small + Fallback</td>
-                        <td>Fine-tuned T5 with extractive passage fallback for empty outputs</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <!-- System Architecture -->
-        <section class="content-section">
-            <h3>System Architecture</h3>
-            <div class="info-grid">
-                <div class="info-item">
-                    <strong>BM25 Sparse Retrieval:</strong> Keyword-based BM25 fused via RRF (1 / (60 + rank))
-                </div>
-                <div class="info-item">
-                    <strong>FAISS Dense Retrieval:</strong> Normalized L2 semantic embeddings fused via RRF
-                </div>
-                <div class="info-item">
-                    <strong>CrossEncoder Reranking:</strong> ms-marco-MiniLM-L-6-v2 (Paper ablation: -6.8 pts without reranker)
-                </div>
-                <div class="info-item">
-                    <strong>Confidence &amp; Privacy:</strong> 0.45 HITL escalation threshold with automatic email/phone PII redaction
-                </div>
-            </div>
-        </section>
-
-        <!-- Dataset Categories -->
-        <section class="content-section">
-            <h3>Dataset Distribution</h3>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Category</th>
-                        <th>Questions</th>
-                        <th>Percentage</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>IT Facilities &amp; Support</td>
-                        <td>105</td>
-                        <td>20.9%</td>
-                    </tr>
-                    <tr>
-                        <td>Library &amp; Learning Resources</td>
-                        <td>103</td>
-                        <td>20.5%</td>
-                    </tr>
-                    <tr>
-                        <td>Sports &amp; Physical Education</td>
-                        <td>100</td>
-                        <td>19.9%</td>
-                    </tr>
-                    <tr>
-                        <td>Student Council &amp; Student Affairs</td>
-                        <td>97</td>
-                        <td>19.3%</td>
-                    </tr>
-                    <tr>
-                        <td>Timetables &amp; Calendars</td>
-                        <td>93</td>
-                        <td>18.5%</td>
-                    </tr>
-                    <tr>
-                        <td>General Campus Information</td>
-                        <td>5</td>
-                        <td>1.0%</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
+        </details>
     </main>
 
-    <!-- Footer -->
     <footer class="footer">
-        <p>&copy; 2026 Unified Digital Companion (UDC) · Springer LNEE Vol. 1694 (DOI: 10.1007/978-981-92-6632-6_26). All rights reserved.</p>
+        <div class="footer-inner">
+            <span>Unified Digital Companion · DOI: 10.1007/978-981-92-6632-6_26</span>
+            <div class="footer-links">
+                <a href="index.html">Ask</a>
+                <a href="legal-module.html">Legal</a>
+                <a href="analysis.html">Metrics</a>
+            </div>
+        </div>
     </footer>
 
     <script src="config.js"></script>
     <script src="script.js"></script>
     <script>
         function setCampusSample(q) {
-            document.getElementById('campusQuestion').value = q;
+            const box = document.getElementById('campusQuestion');
+            box.value = q;
+            box.focus();
         }
 
         async function submitCampusQuery(event) {
@@ -254,7 +162,7 @@
             const category = document.getElementById('campusCategory').value;
             if (!question) return;
 
-            showLoading('Running Hybrid BM25 + TF-IDF Campus Retrieval...');
+            showLoading('Searching 503 Campus FAQs…');
             try {
                 const savedTopK = parseInt(localStorage.getItem('udc_univ_top_k') || '5', 10);
                 const data = await apiFetch('/api/university/ask', {
@@ -274,9 +182,8 @@
 
                 if (data.escalated) {
                     confBox.style.display = 'flex';
-                    confBox.className = 'alert alert-warning';
                     document.getElementById('confidenceMessage').innerHTML =
-                        `<strong>HITL Escalation Triggered (Top Score: ${confPct}% &lt; ${(Number(data.threshold || 0.45) * 100).toFixed(0)}%)</strong> — Safely routed to Student Affairs.`;
+                        `<strong>HITL Escalation Triggered (Score ${confPct}% &lt; ${(Number(data.threshold || 0.45) * 100).toFixed(0)}%)</strong> — Safely routed to Student Affairs.`;
                 } else {
                     confBox.style.display = 'none';
                 }
@@ -285,22 +192,20 @@
                 primaryEl.innerHTML = `
                     <div class="primary-answer-card">
                         <div class="primary-answer-header">
-                            <strong style="color:#0A3D62; font-size:15px;">🎓 Primary Grounded Campus Answer</strong>
+                            <span class="primary-answer-title">Primary Grounded Answer</span>
                             <div class="primary-answer-meta">
-                                <span class="status-badge ${badgeClass}">Confidence: ${confPct}%</span>
+                                <span class="status-badge ${badgeClass}">${confPct}% confidence</span>
                                 ${topMatch ? `<span>${escapeHtml(topMatch.category)}</span>` : ''}
                                 <span>· ${data.latency_ms} ms</span>
                             </div>
                         </div>
                         <div class="primary-answer-text">${escapeHtml(data.answer)}</div>
-                        ${topMatch ? `<div class="primary-answer-source"><strong>Matched FAQ:</strong> ${escapeHtml(topMatch.question)}</div>` : ''}
+                        ${topMatch ? `<div class="primary-answer-source"><span><strong>Matched FAQ:</strong> ${escapeHtml(topMatch.question)}</span></div>` : ''}
                     </div>
                 `;
 
-                document.getElementById('campusEvidenceSummary').textContent = `View Supporting Retrieved Passages (Top ${results.length})`;
+                document.getElementById('campusEvidenceSummary').textContent = `Supporting Retrieved Passages (${results.length})`;
                 displayCampusResults(results);
-
-                showAlert(`Campus retrieval completed in ${data.latency_ms} ms.`, data.escalated ? 'warning' : 'success');
             } catch (err) {
                 showAlert(`Campus API error: ${err.message}`, 'error');
             } finally {

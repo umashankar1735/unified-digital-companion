@@ -3,248 +3,170 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UDC - Unified Digital Companion</title>
+    <title>Unified Digital Companion</title>
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <!-- Header -->
-    <header class="header">
-        <div class="header-left">
-            <h1 class="project-title">UDC System</h1>
-        </div>
-        <div class="header-center">
-            <span class="institution">Unified Digital Companion</span>
-        </div>
-        <div class="header-right">
-            <span class="user-role">Admin</span>
-            <button class="btn-secondary" onclick="logout()">Logout</button>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="index.html" class="brand">
+                <span class="brand-mark">U</span>
+                <span>Unified Digital Companion</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary Navigation">
+                <a href="index.html" class="nav-link active">Ask</a>
+                <a href="legal-module.html" class="nav-link">Legal</a>
+                <a href="university-module.html" class="nav-link">Campus</a>
+                <a href="analysis.html" class="nav-link">Metrics</a>
+                <a href="reports.html" class="nav-link">Reports</a>
+                <a href="settings.html" class="nav-link">Settings</a>
+                <a href="help.html" class="nav-link">Help</a>
+            </nav>
+            <div class="topbar-right">
+                <span id="apiStatusPill" class="api-pill api-waking">Connecting…</span>
+            </div>
         </div>
     </header>
 
-    <!-- Navigation -->
-    <nav class="navigation">
-        <a href="index.html" class="nav-link active">Dashboard</a>
-        <a href="legal-module.html" class="nav-link">Legal Awareness</a>
-        <a href="university-module.html" class="nav-link">University Support</a>
-        <a href="analysis.html" class="nav-link">Analysis</a>
-        <a href="reports.html" class="nav-link">Reports</a>
-        <a href="settings.html" class="nav-link">Settings</a>
-        <a href="help.html" class="nav-link">Help</a>
-    </nav>
-
-    <!-- Main Content -->
-    <main class="main-content">
-        <!-- Breadcrumbs -->
-        <div class="breadcrumbs">
-            <span>Home</span> / <span class="current">Dashboard</span>
+    <main class="main-content narrow">
+        <div class="hero-header">
+            <span class="hero-eyebrow">Springer LNEE Vol. 1694 · Ch. 26 · DOI: 10.1007/978-981-92-6632-6_26</span>
+            <h1>Ask Legal &amp; Campus Knowledge</h1>
+            <p>Citation-grounded retrieval across 9,763 Indian legal QA records and 503 campus FAQs.</p>
         </div>
 
-        <!-- Page Title -->
-        <div class="page-header">
-            <h2>System Dashboard</h2>
-            <p>Overview of Unified Digital Companion modules, corpus retrieval scores, and Springer LNEE Ch. 26 benchmarks</p>
+        <form id="unifiedRouterForm" class="composer" onsubmit="submitUnifiedRoute(event)">
+            <textarea
+                id="routerQuestion"
+                class="composer-textarea"
+                placeholder="Ask about an IPC section, court precedent, or campus facility…"
+                onkeydown="handleComposerKey(event, 'unifiedRouterForm')"
+                required
+            ></textarea>
+            <div class="composer-bar">
+                <div class="segmented" role="tablist" aria-label="Retrieval Mode">
+                    <button type="button" class="seg-btn active" data-mode="auto" onclick="setMode('auto', this)">Auto Route</button>
+                    <button type="button" class="seg-btn" data-mode="legal" onclick="setMode('legal', this)">Legal</button>
+                    <button type="button" class="seg-btn" data-mode="university" onclick="setMode('university', this)">Campus</button>
+                </div>
+                <div class="action-buttons">
+                    <button type="submit" class="btn-primary">Ask →</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="chip-row centered">
+            <button type="button" class="sample-chip" onclick="setRouterQuery('What is Section 307 IPC?')">Section 307 IPC</button>
+            <button type="button" class="sample-chip" onclick="setRouterQuery('What is Section 420 IPC?')">Section 420 IPC</button>
+            <button type="button" class="sample-chip" onclick="setRouterQuery('Where is the Central Library and what are the timings?')">Library Timings</button>
+            <button type="button" class="sample-chip" onclick="setRouterQuery('How can I contact ICTS Wi-Fi helpdesk on Amaravati campus?')">Campus Wi-Fi</button>
         </div>
 
-        <!-- Summary Section -->
-        <section class="summary-section">
-            <div class="metric-card">
-                <div class="metric-icon">📊</div>
-                <div class="metric-content">
-                    <h3>10,266</h3>
-                    <p>Total Records</p>
-                </div>
+        <div id="routerOutput" class="result-block" style="display: none;"></div>
+
+        <section class="kpi-strip" aria-label="System Benchmarks">
+            <div class="kpi-cell">
+                <div class="kpi-val">10,266</div>
+                <div class="kpi-label">Indexed QA Pairs</div>
             </div>
-
-            <div class="metric-card">
-                <div class="metric-icon">⚖️</div>
-                <div class="metric-content">
-                    <h3>99.6%</h3>
-                    <p>Legal Corpus Retrieval (Paper: 48.7% EM / 82.3% Grounding)</p>
-                </div>
+            <div class="kpi-cell">
+                <div class="kpi-val">94.1%</div>
+                <div class="kpi-label">Routing Accuracy</div>
             </div>
-
-            <div class="metric-card">
-                <div class="metric-icon">🎓</div>
-                <div class="metric-content">
-                    <h3>77.6%</h3>
-                    <p>University Retrieval F1 (Routing: 94.1% Acc / 0.92 F1)</p>
-                </div>
+            <div class="kpi-cell">
+                <div class="kpi-val">82.3%</div>
+                <div class="kpi-label">Paper Grounding</div>
             </div>
-
-            <div class="metric-card">
-                <div class="metric-icon">✅</div>
-                <div class="metric-content">
-                    <h3>Active</h3>
-                    <p>System Status</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Module Status -->
-        <section class="content-section">
-            <h3>Module Status</h3>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Module</th>
-                        <th>Records</th>
-                        <th>Status</th>
-                        <th>Last Updated</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Legal Awareness</strong></td>
-                        <td>9,763</td>
-                        <td><span class="status-badge success">Active</span></td>
-                        <td>2026-01-27 15:14:33</td>
-                        <td><button class="btn-primary" onclick="window.location.href='legal-module.html'">Open</button></td>
-                    </tr>
-                    <tr>
-                        <td><strong>University Support</strong></td>
-                        <td>503</td>
-                        <td><span class="status-badge success">Active</span></td>
-                        <td>2026-01-27 15:14:33</td>
-                        <td><button class="btn-primary" onclick="window.location.href='university-module.html'">Open</button></td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <!-- Performance Metrics -->
-        <section class="content-section">
-            <h3>Performance Overview</h3>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Metric</th>
-                        <th>Legal Module</th>
-                        <th>University Module</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Exact Match (EM)</td>
-                        <td>99.6%</td>
-                        <td>66.5%</td>
-                        <td><span class="status-badge success">Excellent</span></td>
-                    </tr>
-                    <tr>
-                        <td>F1 Score</td>
-                        <td>99.7%</td>
-                        <td>77.6%</td>
-                        <td><span class="status-badge success">Excellent</span></td>
-                    </tr>
-                    <tr>
-                        <td>Grounding</td>
-                        <td>100.0%</td>
-                        <td>100.0%</td>
-                        <td><span class="status-badge success">Perfect</span></td>
-                    </tr>
-                    <tr>
-                        <td>Hallucination Rate</td>
-                        <td>0.0%</td>
-                        <td>0.0%</td>
-                        <td><span class="status-badge success">None</span></td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <!-- System Information -->
-        <section class="content-section">
-            <h3>System Information</h3>
-            <div class="info-grid">
-                <div class="info-item">
-                    <strong>Version:</strong> 2.0.0 (Springer Ch. 26)
-                </div>
-                <div class="info-item">
-                    <strong>Technology:</strong> Legal-BERT, T5, FAISS, BM25 (RRF)
-                </div>
-                <div class="info-item">
-                    <strong>Publication:</strong> Springer LNEE Vol. 1694 · Ch. 26 (DOI: 10.1007/978-981-92-6632-6_26)
-                </div>
-                <div class="info-item">
-                    <strong>Deployment:</strong> Production Ready (PII Masking + 112 Safety)
-                </div>
-            </div>
-        </section>
-
-        <!-- Quick Actions -->
-        <section class="content-section">
-            <h3>⚡ Live Unified Intent Router (Legal vs. Campus Support)</h3>
-            <p style="margin-bottom: 12px; color: #555; font-size: 14px;">Ask any question below — the Confluence 2026 Intent Router automatically routes your query to either the Legal Awareness RAG (9,763 IPC/IndicLegalQA pairs) or University Support Hybrid RAG (503 Amrita Amaravati FAQ pairs).</p>
-            <form id="unifiedRouterForm" onsubmit="submitUnifiedRoute(event)">
-                <div class="form-group">
-                    <textarea id="routerQuestion" class="form-textarea" placeholder="Try: What is Section 307 IPC? or Where is the Central Library?" required></textarea>
-                </div>
-                <div class="chip-row">
-                    <button type="button" class="sample-chip" onclick="setRouterQuery('What is Section 420 IPC?')">Section 420 IPC</button>
-                    <button type="button" class="sample-chip" onclick="setRouterQuery('Where is the Central Library and what are the timings?')">Library Timings</button>
-                    <button type="button" class="sample-chip" onclick="setRouterQuery('What is the punishment for attempt to murder under Section 307 IPC?')">Section 307 IPC</button>
-                    <button type="button" class="sample-chip" onclick="setRouterQuery('How can I contact ICTS Wi-Fi helpdesk on Amaravati campus?')">Campus Wi-Fi Help</button>
-                </div>
-                <button type="submit" class="btn-primary">Route &amp; Answer</button>
-            </form>
-            <div id="routerOutput" style="display: none; margin-top: 20px;"></div>
-        </section>
-
-        <!-- Quick Actions -->
-        <section class="content-section">
-            <h3>Quick Actions</h3>
-            <div class="action-buttons">
-                <button class="btn-primary" onclick="window.location.href='legal-module.html'">Legal Module</button>
-                <button class="btn-primary" onclick="window.location.href='university-module.html'">University Module</button>
-                <button class="btn-primary" onclick="window.location.href='analysis.html'">View Analysis</button>
-                <button class="btn-secondary" onclick="window.location.href='reports.html'">Generate Report</button>
-                <button class="btn-secondary" onclick="window.location.href='settings.html'">System Settings</button>
+            <div class="kpi-cell">
+                <div class="kpi-val">99.6%</div>
+                <div class="kpi-label">Legal Corpus EM</div>
             </div>
         </section>
     </main>
 
-    <!-- Footer -->
     <footer class="footer">
-        <p>&copy; 2026 Unified Digital Companion (UDC) · Springer LNEE Vol. 1694 (DOI: 10.1007/978-981-92-6632-6_26). All rights reserved.</p>
+        <div class="footer-inner">
+            <span>Unified Digital Companion · DOI: 10.1007/978-981-92-6632-6_26</span>
+            <div class="footer-links">
+                <a href="legal-module.html">Legal Workbench</a>
+                <a href="university-module.html">Campus Workbench</a>
+                <a href="analysis.html">Paper Benchmarks</a>
+            </div>
+        </div>
     </footer>
 
     <script src="config.js"></script>
     <script src="script.js"></script>
     <script>
+        let activeMode = 'auto';
+
+        function setMode(mode, btn) {
+            activeMode = mode;
+            document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+        }
+
         function setRouterQuery(q) {
-            document.getElementById('routerQuestion').value = q;
+            const box = document.getElementById('routerQuestion');
+            box.value = q;
+            box.focus();
+        }
+
+        function handleComposerKey(e, formId) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                document.getElementById(formId).requestSubmit();
+            }
         }
 
         async function submitUnifiedRoute(event) {
             event.preventDefault();
             const q = document.getElementById('routerQuestion').value.trim();
             if (!q) return;
-            showLoading('Routing query & retrieving grounded citations...');
-            try {
-                const data = await apiFetch('/api/route', {
-                    method: 'POST',
-                    body: JSON.stringify({ question: q, top_k: 3 })
-                });
-                const modLabel = data.routed_module === 'legal' ? 'Legal Awareness Module' : 'University Support Module';
-                const r = data.result || {};
-                const matches = r.all_matches || [];
-                const topAns = data.routed_module === 'legal' ? (r.response || '') : (r.answer || '');
-                const escalated = Boolean(r.escalated);
-                const crim = Boolean(r.is_criminal_query);
 
-                let banner = `<div class="alert alert-success"><span>✓</span><div><strong>Routed to ${escapeHtml(modLabel)}</strong> · Routing Confidence: ${(data.routing_confidence * 100).toFixed(1)}% · Latency: ${data.latency_ms} ms</div></div>`;
-                if (crim) {
-                    banner += `<div class="alert alert-warning"><span>⚠</span><div>${escapeHtml(r.safety_disclaimer || 'Criminal law query detected. Consult a qualified advocate or dial 100.')}</div></div>`;
+            showLoading('Searching grounded corpus…');
+            try {
+                let endpoint = '/api/route';
+                if (activeMode === 'legal') endpoint = '/api/legal/ask';
+                if (activeMode === 'university') endpoint = '/api/university/ask';
+
+                const data = await apiFetch(endpoint, {
+                    method: 'POST',
+                    body: JSON.stringify({ question: q, top_k: 4 })
+                });
+
+                const isRoute = endpoint === '/api/route';
+                const routedMod = isRoute ? data.routed_module : activeMode;
+                const modLabel = routedMod === 'legal' ? 'Legal Awareness' : 'University Support';
+                const r = isRoute ? (data.result || {}) : data;
+                const matches = r.all_matches || [];
+                const topAns = routedMod === 'legal'
+                    ? (r.response || (matches[0] ? matches[0].answer : ''))
+                    : (r.answer || (matches[0] ? matches[0].answer : ''));
+
+                const notices = [];
+                if (r.is_criminal_query) {
+                    notices.push(`
+                        <div class="alert alert-warning">
+                            <span>${escapeHtml(r.safety_disclaimer || 'Criminal / urgent matter detected. Call India ERSS 112 (or 100) in emergencies and verify post-July 2024 BNS/BNSS/BSA statutes.')}</span>
+                        </div>
+                    `);
                 }
-                if (escalated) {
-                    banner += `<div class="alert alert-warning"><span>⚠</span><div><strong>Low-Confidence HITL Escalation:</strong> Routed to Student Affairs (studentaffairs@av.amrita.edu).</div></div>`;
+                if (r.escalated) {
+                    notices.push(`
+                        <div class="alert alert-warning">
+                            <span>Low confidence threshold (&lt;45%). Escalated to Student Affairs (studentaffairs@av.amrita.edu).</span>
+                        </div>
+                    `);
                 }
 
                 const topMatch = matches[0] || null;
-                const ansConfPct = topMatch ? (Number(topMatch.confidence || 0) * 100).toFixed(1) : (data.routing_confidence * 100).toFixed(1);
-                const ansBadge = (topMatch && topMatch.confidence < 0.45) ? 'error' : ((topMatch && topMatch.confidence >= 0.75) ? 'success' : 'warning');
+                const ansConfPct = topMatch
+                    ? (Number(topMatch.confidence || 0) * 100).toFixed(1)
+                    : (Number(data.routing_confidence || data.confidence || 0) * 100).toFixed(1);
+                const ansBadge = (topMatch && topMatch.confidence < 0.45) || r.escalated
+                    ? 'error'
+                    : (Number(ansConfPct) >= 75 ? 'success' : 'warning');
 
                 const rowsHtml = matches.map(m => `
                     <tr>
@@ -256,31 +178,43 @@
                     </tr>
                 `).join('');
 
+                const routeNote = isRoute
+                    ? `${escapeHtml(modLabel)} · Routing ${(data.routing_confidence * 100).toFixed(1)}%`
+                    : escapeHtml(modLabel);
+
                 const out = document.getElementById('routerOutput');
                 out.innerHTML = `
-                    ${banner}
+                    ${notices.join('')}
                     <div class="primary-answer-card">
                         <div class="primary-answer-header">
-                            <strong style="color:#0A3D62; font-size:15px;">Primary Grounded Answer</strong>
+                            <span class="primary-answer-title">${routeNote}</span>
                             <div class="primary-answer-meta">
-                                <span class="status-badge ${ansBadge}">Answer Confidence: ${ansConfPct}%</span>
+                                <span class="status-badge ${ansBadge}">${ansConfPct}% confidence</span>
                                 ${topMatch ? `<span>${escapeHtml(topMatch.category)}</span>` : ''}
+                                <span>· ${r.latency_ms || data.latency_ms} ms</span>
                             </div>
                         </div>
                         <div class="primary-answer-text">${escapeHtml(topAns)}</div>
-                        ${topMatch ? `<div class="primary-answer-source"><strong>Matched Question:</strong> ${escapeHtml(topMatch.question)}</div>` : ''}
+                        ${topMatch ? `
+                            <div class="primary-answer-source">
+                                <span><strong>Matched:</strong> ${escapeHtml(topMatch.question)}</span>
+                                ${topMatch.source ? `<span><strong>Source:</strong> ${escapeHtml(topMatch.source)}</span>` : ''}
+                            </div>
+                        ` : ''}
                     </div>
                     <details class="evidence-details">
-                        <summary>View Supporting Corpus Matches (Top ${matches.length})</summary>
-                        <table class="data-table">
-                            <thead><tr><th>Rank</th><th>Matched Prompt</th><th>Answer</th><th>Category</th><th>Score</th></tr></thead>
-                            <tbody>${rowsHtml || '<tr><td colspan="5">No close matches found above threshold.</td></tr>'}</tbody>
-                        </table>
+                        <summary>Supporting Corpus Matches (${matches.length})</summary>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead><tr><th>#</th><th>Prompt</th><th>Answer</th><th>Category</th><th>Score</th></tr></thead>
+                                <tbody>${rowsHtml || '<tr><td colspan="5">No close matches found above threshold.</td></tr>'}</tbody>
+                            </table>
+                        </div>
                     </details>
                 `;
                 out.style.display = 'block';
             } catch (err) {
-                showAlert(`Router request failed: ${err.message}`, 'error');
+                showAlert(`Query failed: ${err.message}`, 'error');
             } finally {
                 hideLoading();
             }

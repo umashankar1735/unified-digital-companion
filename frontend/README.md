@@ -4,17 +4,15 @@
 Academic/Government-style frontend for the Unified Digital Companion (UDC) system (Springer LNEE Vol. 1694, Ch. 26 · DOI: `10.1007/978-981-92-6632-6_26`), following strict design specifications for function over aesthetics.
 
 ## Design Principles
-- **Function over aesthetics**: Predictable layouts, clear hierarchy
-- **No decorative elements**: No gradients, glass effects, or unnecessary animations
-- **Typography**: Roboto font family for clean, professional appearance
+- **Search-first minimalism**: Single 56px hairline top bar, centered narrow composer workspaces, zero decorative clutter
+- **No unnecessary chrome**: Clean zinc hairlines (`#E4E4E7`), monospace metadata telemetry, collapsible specification drawers
+- **Typography**: `Inter` + `JetBrains Mono`
 - **Color Palette**:
-  - Primary: Dark Blue (#0A3D62)
-  - Secondary: Navy (#1B2A49)
-  - Background: Light Gray (#F5F6FA)
-  - Border: #DADCE0
-  - Success: #28A745
-  - Warning: #FFC107
-  - Error: #DC3545
+  - Background Canvas: `#FAFAFA`
+  - Surface: `#FFFFFF`
+  - Primary Ink / Accent: `#09090B`
+  - Muted Ink: `#52525B`
+  - Hairline Border: `#E4E4E7`
 
 ## Pages Structure
 

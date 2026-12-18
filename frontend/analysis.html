@@ -3,400 +3,282 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analysis & Evaluation - Unified Digital Companion</title>
+    <title>Metrics &amp; Analysis — Unified Digital Companion</title>
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <!-- Header -->
-    <header class="header">
-        <div class="header-left">
-            <h1 class="project-title">UDC System</h1>
-        </div>
-        <div class="header-center">
-            <span class="institution">Unified Digital Companion</span>
-        </div>
-        <div class="header-right">
-            <span class="user-role">Admin</span>
-            <button class="btn-secondary" onclick="logout()">Logout</button>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="index.html" class="brand">
+                <span class="brand-mark">U</span>
+                <span>Unified Digital Companion</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary Navigation">
+                <a href="index.html" class="nav-link">Ask</a>
+                <a href="legal-module.html" class="nav-link">Legal</a>
+                <a href="university-module.html" class="nav-link">Campus</a>
+                <a href="analysis.html" class="nav-link active">Metrics</a>
+                <a href="reports.html" class="nav-link">Reports</a>
+                <a href="settings.html" class="nav-link">Settings</a>
+                <a href="help.html" class="nav-link">Help</a>
+            </nav>
+            <div class="topbar-right">
+                <span id="apiStatusPill" class="api-pill api-waking">Connecting…</span>
+            </div>
         </div>
     </header>
 
-    <!-- Navigation -->
-    <nav class="navigation">
-        <a href="index.html" class="nav-link">Dashboard</a>
-        <a href="legal-module.html" class="nav-link">Legal Awareness</a>
-        <a href="university-module.html" class="nav-link">University Support</a>
-        <a href="analysis.html" class="nav-link active">Analysis</a>
-        <a href="reports.html" class="nav-link">Reports</a>
-        <a href="settings.html" class="nav-link">Settings</a>
-        <a href="help.html" class="nav-link">Help</a>
-    </nav>
-
-    <!-- Main Content -->
     <main class="main-content">
-        <!-- Breadcrumbs -->
-        <div class="breadcrumbs">
-            <span><a href="index.html">Home</a></span> / <span class="current">Analysis & Evaluation</span>
-        </div>
-
-        <!-- Page Title -->
         <div class="page-header">
-            <h2>📊 Performance Analysis & Evaluation</h2>
-            <p>Springer LNEE Vol. 1694 Chapter 26 (DOI: 10.1007/978-981-92-6632-6_26) benchmarks vs. live corpus retrieval</p>
+            <div>
+                <h1>Benchmarks &amp; Evaluation</h1>
+                <p>Springer LNEE Vol. 1694 · Chapter 26 (DOI: 10.1007/978-981-92-6632-6_26) vs. closed-corpus retrieval</p>
+            </div>
+            <div class="action-buttons">
+                <button type="button" class="btn-primary" onclick="runEvaluation()">Run Live Eval →</button>
+                <button type="button" class="btn-secondary" onclick="exportResults()">Export JSON</button>
+                <button type="button" class="btn-ghost" onclick="printPage()">Print</button>
+            </div>
         </div>
 
-        <!-- Action Buttons -->
-        <section class="content-section">
-            <h3>Evaluation Actions</h3>
-            <div class="action-buttons">
-                <button class="btn-primary" onclick="runEvaluation()">Run Complete Evaluation</button>
-                <button class="btn-secondary" onclick="exportResults()">Export Results (JSON)</button>
-                <button class="btn-secondary" onclick="printPage()">Print Report</button>
+        <div id="liveEvalOutput" style="display: none; margin-bottom: 24px;"></div>
+
+        <section class="kpi-strip" style="margin-top: 0; margin-bottom: 24px;">
+            <div class="kpi-cell">
+                <div class="kpi-val">48.7%</div>
+                <div class="kpi-label">Paper EM (Corpus: 99.6%)</div>
             </div>
-            <div id="liveEvalOutput" style="display: none; margin-top: 20px;"></div>
-        </section>
-
-        <!-- Table 1: Comparison with State-of-the-Art -->
-        <section class="content-section">
-            <h3>Table 1: Comparison with State-of-the-Art Legal QA Systems</h3>
-            <table class="data-table" id="comparisonTable">
-                <thead>
-                    <tr>
-                        <th>Model</th>
-                        <th>EM (%)</th>
-                        <th>F1 (%)</th>
-                        <th>Grounding (%)</th>
-                        <th>Halluc. (%)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>TF-IDF + BERT</td>
-                        <td>38.5</td>
-                        <td>51.2</td>
-                        <td>54.6</td>
-                        <td>19.8</td>
-                    </tr>
-                    <tr>
-                        <td>Dense + Extractive</td>
-                        <td>41.3</td>
-                        <td>55.7</td>
-                        <td>67.1</td>
-                        <td>14.5</td>
-                    </tr>
-                    <tr>
-                        <td>End-to-End LLM</td>
-                        <td>43.8</td>
-                        <td>58.3</td>
-                        <td>54.6</td>
-                        <td>12.2</td>
-                    </tr>
-                    <tr style="background-color: #E8F5E9;">
-                        <td><strong>UDC (Proposed — Paper Ch. 26)</strong></td>
-                        <td><strong>48.7</strong></td>
-                        <td><strong>62.4</strong></td>
-                        <td><strong>82.3</strong></td>
-                        <td><strong>7.9</strong></td>
-                    </tr>
-                    <tr>
-                        <td><em>UDC (Extractive Corpus Match)</em></td>
-                        <td><em>99.6</em></td>
-                        <td><em>99.7</em></td>
-                        <td><em>100.0</em></td>
-                        <td><em>0.0</em></td>
-                    </tr>
-                </tbody>
-            </table>
-            <p style="margin-top: 10px; font-size: 13px; color: #555;"><em>Note:</em> Row 5 reports held-out end-to-end QA benchmarks from Springer LNEE Vol. 1694 Ch. 26; Row 6 reflects closed-corpus extractive retrieval match across the 9,763-record legal knowledge base.</p>
-        </section>
-
-        <!-- Table 2: Intent Routing Performance -->
-        <section class="content-section">
-            <h3>Table 2: Intent Routing Accuracy and Latency Performance</h3>
-            <table class="data-table" id="routingTable">
-                <thead>
-                    <tr>
-                        <th>Module</th>
-                        <th>Acc. (%)</th>
-                        <th>F1</th>
-                        <th>Esc. (%)</th>
-                        <th>Latency (s)</th>
-                        <th>Thr. (req/s)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>CNN Classifier</td>
-                        <td>90.5</td>
-                        <td>0.88</td>
-                        <td>9.8</td>
-                        <td>0.42</td>
-                        <td>9.5</td>
-                    </tr>
-                    <tr>
-                        <td>BERT Classifier</td>
-                        <td>92.6</td>
-                        <td>0.90</td>
-                        <td>7.3</td>
-                        <td>0.65</td>
-                        <td>8.1</td>
-                    </tr>
-                    <tr>
-                        <td>Rule-Based Router</td>
-                        <td>84.1</td>
-                        <td>0.79</td>
-                        <td>14.6</td>
-                        <td>0.30</td>
-                        <td>10.2</td>
-                    </tr>
-                    <tr style="background-color: #E8F5E9;">
-                        <td><strong>Ensemble (UDC)</strong></td>
-                        <td><strong>94.1</strong></td>
-                        <td><strong>0.92</strong></td>
-                        <td><strong>6.2</strong></td>
-                        <td><strong>0.53</strong></td>
-                        <td><strong>11.3</strong></td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <!-- Module-Specific Metrics -->
-        <section class="content-section">
-            <h3>Module-Specific Performance Metrics</h3>
-            
-            <h4 style="margin-top: 20px; color: #0A3D62;">⚖️ Legal Awareness Module (Live Extractive Corpus Retrieval)</h4>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Metric</th>
-                        <th>Value</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Exact Match (EM)</td>
-                        <td>99.6%</td>
-                        <td><span class="status-badge success">Excellent</span></td>
-                    </tr>
-                    <tr>
-                        <td>F1 Score</td>
-                        <td>99.7%</td>
-                        <td><span class="status-badge success">Excellent</span></td>
-                    </tr>
-                    <tr>
-                        <td>Grounding</td>
-                        <td>100.0%</td>
-                        <td><span class="status-badge success">Perfect</span></td>
-                    </tr>
-                    <tr>
-                        <td>Hallucination Rate</td>
-                        <td>0.0%</td>
-                        <td><span class="status-badge success">None</span></td>
-                    </tr>
-                    <tr>
-                        <td>Dataset Size</td>
-                        <td>9,763 QA pairs</td>
-                        <td><span class="status-badge success">Large</span></td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <h4 style="margin-top: 30px; color: #0A3D62;">🎓 University Support Module (Live Extractive Corpus Retrieval)</h4>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Metric</th>
-                        <th>Value</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Exact Match (EM)</td>
-                        <td>66.5%</td>
-                        <td><span class="status-badge success">Good</span></td>
-                    </tr>
-                    <tr>
-                        <td>F1 Score</td>
-                        <td>77.6%</td>
-                        <td><span class="status-badge success">Good</span></td>
-                    </tr>
-                    <tr>
-                        <td>Grounding</td>
-                        <td>100.0%</td>
-                        <td><span class="status-badge success">Perfect</span></td>
-                    </tr>
-                    <tr>
-                        <td>Hallucination Rate</td>
-                        <td>0.0%</td>
-                        <td><span class="status-badge success">None</span></td>
-                    </tr>
-                    <tr>
-                        <td>Dataset Size</td>
-                        <td>503 QA pairs</td>
-                        <td><span class="status-badge success">Adequate</span></td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <!-- Technical Details -->
-        <section class="content-section">
-            <h3>Springer Ch. 26 Human Eval, Ablation &amp; Error Audit</h3>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Study Dimension</th>
-                        <th>Measured Result</th>
-                        <th>Scope &amp; Breakdown</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Human Legal Expert Eval</strong></td>
-                        <td>4.2 / 5 Correctness · 3.4% Critical Risk</td>
-                        <td>5 legal experts auditing 500 sampled UDC responses</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Ablation — No Cross-Encoder</strong></td>
-                        <td>-6.8 pts Grounding / EM drop</td>
-                        <td>Removing CrossEncoder reranking degrades precision across multi-clause policies</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Ablation — No Ensemble Router</strong></td>
-                        <td>-7.4 pts Routing Accuracy drop</td>
-                        <td>Single-classifier routing increases misrouted escalations</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Error Analysis (350 Total)</strong></td>
-                        <td>88 Partial Halluc. · 86 Ambiguous · 70 Coverage · 58 Other · 48 Outdated Law</td>
-                        <td>Components: Retrieval (40), Reranking (30), Generation (75), Provenance (30), Overall System (175)</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <!-- Technical Details -->
-        <section class="content-section">
-            <h3>Technical Implementation Details</h3>
-            <div class="info-grid">
-                <div class="info-item">
-                    <strong>Legal Module Model:</strong> Legal-BERT + Hybrid RAG (9,763 records: 9,701 Indic + 28 IPC + 10 Proc + 24 filtered)
-                </div>
-                <div class="info-item">
-                    <strong>University Module Model:</strong> T5-Small + RRF Hybrid Retrieval (BM25 + FAISS + Extractive Fallback)
-                </div>
-                <div class="info-item">
-                    <strong>Reranker:</strong> CrossEncoder ms-marco-MiniLM-L-6-v2
-                </div>
-                <div class="info-item">
-                    <strong>Embedding Model:</strong> sentence-transformers/all-MiniLM-L6-v2
-                </div>
-                <div class="info-item">
-                    <strong>Publication Reference:</strong> Springer LNEE Vol. 1694 · Ch. 26 (DOI: 10.1007/978-981-92-6632-6_26)
-                </div>
-                <div class="info-item">
-                    <strong>Evaluation Samples:</strong> 500 Human-Audited (Paper) · 503 Campus FAQs · Live Benchmark Above
-                </div>
+            <div class="kpi-cell">
+                <div class="kpi-val">62.4%</div>
+                <div class="kpi-label">Paper F1 (Corpus: 99.7%)</div>
+            </div>
+            <div class="kpi-cell">
+                <div class="kpi-val">82.3%</div>
+                <div class="kpi-label">Paper Grounding</div>
+            </div>
+            <div class="kpi-cell">
+                <div class="kpi-val">7.9%</div>
+                <div class="kpi-label">Hallucination (0% Extractive)</div>
             </div>
         </section>
 
-        <!-- Key Findings -->
-        <section class="content-section">
-            <h3>Key Findings</h3>
-            <div class="alert alert-success">
-                <span>✓</span>
-                <div>
-                    <strong>Published Benchmark Superiority:</strong> In Springer LNEE Ch. 26 end-to-end testing, UDC achieves 48.7% EM, 62.4% F1, 82.3% grounding, and lowers hallucination to 7.9% (outperforming TF-IDF+BERT: 38.5% EM, 19.8% hallucination), with 99.6% EM on closed-corpus extractive lookup.
-                </div>
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Table 1: Legal QA System Comparison</h3>
+                <span class="panel-sub">Published Springer Ch. 26 Benchmark vs. Closed-Corpus Match</span>
             </div>
-            <div class="alert alert-success">
-                <span>✓</span>
-                <div>
-                    <strong>Grounded Responses &amp; Safety:</strong> Extractive statutory fallback prevents fabrication, while automatic PII masking and India ERSS 112 / IPC-vs-BNS warnings protect criminal-law users.
-                </div>
-            </div>
-            <div class="alert alert-success">
-                <span>✓</span>
-                <div>
-                    <strong>Efficient Intent Routing:</strong> Ensemble-based router achieves 94.1% accuracy with only 6.2% escalation rate and 0.53s latency.
-                </div>
-            </div>
-            <div class="alert alert-success">
-                <span>✓</span>
-                <div>
-                    <strong>Production Ready:</strong> Average response times under 500ms make the system suitable for real-time deployment.
-                </div>
+            <div class="table-wrap">
+                <table class="data-table" id="comparisonTable">
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>EM (%)</th>
+                            <th>F1 (%)</th>
+                            <th>Grounding (%)</th>
+                            <th>Halluc. (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>TF-IDF + BERT</td>
+                            <td>38.5</td>
+                            <td>51.2</td>
+                            <td>54.6</td>
+                            <td>19.8</td>
+                        </tr>
+                        <tr>
+                            <td>Dense + Extractive</td>
+                            <td>41.3</td>
+                            <td>55.7</td>
+                            <td>67.1</td>
+                            <td>14.5</td>
+                        </tr>
+                        <tr>
+                            <td>End-to-End LLM</td>
+                            <td>43.8</td>
+                            <td>58.3</td>
+                            <td>54.6</td>
+                            <td>12.2</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td><strong>UDC (Proposed — Paper Ch. 26)</strong></td>
+                            <td><strong>48.7</strong></td>
+                            <td><strong>62.4</strong></td>
+                            <td><strong>82.3</strong></td>
+                            <td><strong>7.9</strong></td>
+                        </tr>
+                        <tr>
+                            <td><em>UDC (Extractive Corpus Match)</em></td>
+                            <td><em>99.6</em></td>
+                            <td><em>99.7</em></td>
+                            <td><em>100.0</em></td>
+                            <td><em>0.0</em></td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </section>
 
-        <!-- Evaluation Timestamp -->
-        <section class="content-section">
-            <h3>Evaluation Information</h3>
-            <table class="data-table">
-                <tr>
-                    <td><strong>Last Evaluated:</strong></td>
-                    <td>2026-01-27 15:14:33</td>
-                </tr>
-                <tr>
-                    <td><strong>Evaluation Script:</strong></td>
-                    <td>evaluate_udc_system.py</td>
-                </tr>
-                <tr>
-                    <td><strong>Results File:</strong></td>
-                    <td>UDC_PAPER_METRICS.json</td>
-                </tr>
-                <tr>
-                    <td><strong>Status:</strong></td>
-                    <td><span class="status-badge success">Verified</span></td>
-                </tr>
-            </table>
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Table 2: Intent Routing &amp; Latency</h3>
+                <span class="panel-sub">Legal vs. Campus Query Classification</span>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table" id="routingTable">
+                    <thead>
+                        <tr>
+                            <th>Router</th>
+                            <th>Acc. (%)</th>
+                            <th>F1</th>
+                            <th>Escalation (%)</th>
+                            <th>Latency (s)</th>
+                            <th>Throughput (req/s)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>CNN Classifier</td>
+                            <td>90.5</td>
+                            <td>0.88</td>
+                            <td>9.8</td>
+                            <td>0.42</td>
+                            <td>9.5</td>
+                        </tr>
+                        <tr>
+                            <td>BERT Classifier</td>
+                            <td>92.6</td>
+                            <td>0.90</td>
+                            <td>7.3</td>
+                            <td>0.65</td>
+                            <td>8.1</td>
+                        </tr>
+                        <tr>
+                            <td>Rule-Based Router</td>
+                            <td>84.1</td>
+                            <td>0.79</td>
+                            <td>14.6</td>
+                            <td>0.30</td>
+                            <td>10.2</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td><strong>Ensemble (UDC)</strong></td>
+                            <td><strong>94.1</strong></td>
+                            <td><strong>0.92</strong></td>
+                            <td><strong>6.2</strong></td>
+                            <td><strong>0.53</strong></td>
+                            <td><strong>11.3</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Springer Ch. 26 Human Eval, Ablation &amp; Error Audit</h3>
+                <span class="panel-sub">5 Legal Experts · n=500 Samples · 350 Errors Analyzed</span>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Study Dimension</th>
+                            <th>Measured Result</th>
+                            <th>Scope &amp; Breakdown</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Human Legal Expert Eval</strong></td>
+                            <td>4.2 / 5 Correctness · 3.4% Critical Risk</td>
+                            <td>5 legal experts auditing 500 sampled UDC responses</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ablation — No Cross-Encoder</strong></td>
+                            <td>-6.8 pts Grounding / EM drop</td>
+                            <td>Removing CrossEncoder reranking degrades multi-clause precision</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ablation — No Ensemble Router</strong></td>
+                            <td>-7.4 pts Routing Accuracy drop</td>
+                            <td>Single-classifier routing increases misrouted escalations</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Error Analysis (350 Total)</strong></td>
+                            <td>88 Partial Halluc. · 86 Ambiguous · 70 Coverage · 58 Other · 48 Outdated Law</td>
+                            <td>Components: Retrieval (40), Reranking (30), Generation (75), Provenance (30), System (175)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <details class="clean-details">
+            <summary>Live Corpus Retrieval Telemetry (9,763 Legal · 503 Campus)</summary>
+            <div class="info-grid" style="margin-bottom: 10px;">
+                <div class="info-item">
+                    <strong>Legal Corpus (9,763)</strong>
+                    99.6% EM · 99.7% F1 · 9,701 IndicLegalQA + 28 IPC + 10 Proc + 24 Filtered
+                </div>
+                <div class="info-item">
+                    <strong>Campus Corpus (503)</strong>
+                    66.5% EM · 77.6% F1 · RRF BM25 + FAISS + T5 Extractive Fallback
+                </div>
+            </div>
+        </details>
     </main>
 
-    <!-- Footer -->
     <footer class="footer">
-        <p>&copy; 2026 Unified Digital Companion (UDC) · Springer LNEE Vol. 1694 (DOI: 10.1007/978-981-92-6632-6_26). All rights reserved.</p>
+        <div class="footer-inner">
+            <span>Unified Digital Companion · DOI: 10.1007/978-981-92-6632-6_26</span>
+            <div class="footer-links">
+                <a href="index.html">Ask</a>
+                <a href="reports.html">Reports</a>
+                <a href="help.html">Help</a>
+            </div>
+        </div>
     </footer>
 
     <script src="config.js"></script>
     <script src="script.js"></script>
     <script>
         async function runEvaluation() {
-            showLoading('Running live sampled RAG benchmark across 50 Legal + Campus queries...');
+            showLoading('Running sampled RAG benchmark (50 queries)…');
             try {
                 const res = await apiFetch('/api/evaluate?sample_n=25', { method: 'POST', body: '{}' });
                 const out = document.getElementById('liveEvalOutput');
                 out.innerHTML = `
-                    <div class="alert alert-success">
-                        <span>✓</span>
-                        <div><strong>Live Evaluation Complete</strong> (${escapeHtml(res.evaluated_at)} · Total ${res.total_duration_ms} ms)</div>
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Live Evaluation Snapshot</h3>
+                            <span class="panel-sub">${escapeHtml(res.evaluated_at)} · ${res.total_duration_ms} ms</span>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead><tr><th>Domain</th><th>Samples</th><th>Recall@1</th><th>Recall@3</th><th>Avg Latency</th></tr></thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Legal Awareness RAG</strong></td>
+                                        <td>${res.legal.samples}</td>
+                                        <td><span class="status-badge success">${(res.legal.recall_at_1 * 100).toFixed(1)}%</span></td>
+                                        <td><span class="status-badge success">${(res.legal.recall_at_3 * 100).toFixed(1)}%</span></td>
+                                        <td>${res.legal.avg_latency_ms} ms</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>University Support RAG</strong></td>
+                                        <td>${res.university.samples}</td>
+                                        <td><span class="status-badge success">${(res.university.recall_at_1 * 100).toFixed(1)}%</span></td>
+                                        <td><span class="status-badge success">${(res.university.recall_at_3 * 100).toFixed(1)}%</span></td>
+                                        <td>${res.university.avg_latency_ms} ms</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                    <table class="data-table">
-                        <thead><tr><th>Domain</th><th>Sampled Queries</th><th>Recall@1</th><th>Recall@3</th><th>Avg Latency</th></tr></thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Legal Awareness RAG</strong></td>
-                                <td>${res.legal.samples}</td>
-                                <td><span class="status-badge success">${(res.legal.recall_at_1 * 100).toFixed(1)}%</span></td>
-                                <td><span class="status-badge success">${(res.legal.recall_at_3 * 100).toFixed(1)}%</span></td>
-                                <td>${res.legal.avg_latency_ms} ms</td>
-                            </tr>
-                            <tr>
-                                <td><strong>University Support RAG</strong></td>
-                                <td>${res.university.samples}</td>
-                                <td><span class="status-badge success">${(res.university.recall_at_1 * 100).toFixed(1)}%</span></td>
-                                <td><span class="status-badge success">${(res.university.recall_at_3 * 100).toFixed(1)}%</span></td>
-                                <td>${res.university.avg_latency_ms} ms</td>
-                            </tr>
-                        </tbody>
-                    </table>
                 `;
                 out.style.display = 'block';
-                showAlert('Live evaluation completed cleanly!', 'success');
+                showAlert('Live benchmark finished.', 'success');
             } catch (err) {
                 showAlert(`Evaluation error: ${err.message}`, 'error');
             } finally {
@@ -414,7 +296,7 @@
                 a.download = 'UDC_LIVE_METRICS.json';
                 a.click();
                 window.URL.revokeObjectURL(url);
-                showAlert('Live evaluation metrics JSON exported!', 'success');
+                showAlert('Exported UDC_LIVE_METRICS.json', 'success');
             } catch (err) {
                 showAlert(`Export failed: ${err.message}`, 'error');
             }

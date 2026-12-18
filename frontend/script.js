@@ -1,4 +1,4 @@
-// Shared UDC Frontend Helpers & Backend Connectivity
+// Shared UDC Minimalist Frontend Helpers & Backend Connectivity
 
 function getApiBase() {
     if (window.UDC_CONFIG && typeof window.UDC_CONFIG.API_BASE === 'string') {
@@ -21,7 +21,6 @@ function escapeHtml(value) {
         .replace(/'/g, '&#39;');
 }
 
-// Fetch wrapper with timeout & clear error surfacing
 async function apiFetch(path, options = {}, timeoutMs = 65000) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -37,7 +36,9 @@ async function apiFetch(path, options = {}, timeoutMs = 65000) {
         const contentType = res.headers.get('content-type') || '';
         const body = contentType.includes('application/json') ? await res.json() : await res.text();
         if (!res.ok) {
-            const msg = typeof body === 'object' && body !== null ? (body.detail || body.error || `HTTP ${res.status}`) : `HTTP ${res.status}`;
+            const msg = typeof body === 'object' && body !== null
+                ? (body.detail || body.error || `HTTP ${res.status}`)
+                : `HTTP ${res.status}`;
             throw new Error(msg);
         }
         return body;
@@ -46,28 +47,28 @@ async function apiFetch(path, options = {}, timeoutMs = 65000) {
     }
 }
 
-// Silent background health ping to wake free-tier cloud backend & show live status
 async function checkBackendHealth(retried = false) {
     const badge = document.getElementById('apiStatusPill');
     if (badge) {
-        badge.textContent = retried ? 'RAG API: Waking Cloud Engine (~30s)...' : 'RAG API: Connecting...';
+        badge.textContent = retried ? 'Waking engine…' : 'Connecting…';
         badge.className = 'api-pill api-waking';
     }
     try {
         const data = await apiFetch('/health', { method: 'GET', headers: {} }, 60000);
         if (badge) {
-            badge.textContent = `RAG API: Online (${Number(data.legal_records || 0) + Number(data.university_records || 0)} QA)`;
+            const total = Number(data.legal_records || 0) + Number(data.university_records || 0);
+            badge.textContent = `Online · ${total.toLocaleString()} QA`;
             badge.className = 'api-pill api-online';
         }
         return data;
-    } catch (err) {
+    } catch (_) {
         if (!retried) {
             return await new Promise(resolve => {
                 setTimeout(() => resolve(checkBackendHealth(true)), 2000);
             });
         }
         if (badge) {
-            badge.textContent = 'RAG API: Offline / Starting';
+            badge.textContent = 'Offline';
             badge.className = 'api-pill api-offline';
         }
         return null;
@@ -75,27 +76,9 @@ async function checkBackendHealth(retried = false) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Inject live backend status pill inside header-right if not present
-    const headerRight = document.querySelector('.header-right');
-    if (headerRight && !document.getElementById('apiStatusPill')) {
-        const pill = document.createElement('span');
-        pill.id = 'apiStatusPill';
-        pill.className = 'api-pill api-waking';
-        pill.title = 'Live RAG Backend Status';
-        headerRight.insertBefore(pill, headerRight.firstChild);
-    }
     checkBackendHealth();
 });
 
-// Logout function
-function logout() {
-    if (confirm('Clear saved local session settings and reset UI state?')) {
-        localStorage.removeItem('udc_api_base');
-        showAlert('Session reset cleanly.', 'success');
-    }
-}
-
-// Form validation
 function validateForm(formElOrId) {
     const form = typeof formElOrId === 'string' ? document.getElementById(formElOrId) : formElOrId;
     if (!form) return false;
@@ -103,48 +86,31 @@ function validateForm(formElOrId) {
     let isValid = true;
     inputs.forEach(input => {
         if (!String(input.value || '').trim()) {
-            input.style.borderColor = '#D32F2F';
+            input.style.borderColor = '#B91C1C';
             isValid = false;
         } else {
-            input.style.borderColor = '#DADCE0';
+            input.style.borderColor = '';
         }
     });
     return isValid;
 }
 
-// Show alert
 function showAlert(message, type = 'success') {
-    const alertClass = `alert-${type}`;
-    const iconMap = {
-        success: '✓',
-        warning: '⚠',
-        error: '✗',
-        info: 'ℹ'
-    };
-
-    const alertDiv = document.createElement('div');
-    alertDiv.className = `alert ${alertClass}`;
-    alertDiv.innerHTML = `<span>${iconMap[type] || 'ℹ'}</span><span>${escapeHtml(message)}</span>`;
-
-    const mainContent = document.querySelector('.main-content');
-    if (mainContent) {
-        mainContent.insertBefore(alertDiv, mainContent.firstChild);
-        setTimeout(() => alertDiv.remove(), 5000);
+    let slot = document.getElementById('toastSlot');
+    if (!slot) {
+        slot = document.createElement('div');
+        slot.id = 'toastSlot';
+        slot.className = 'toast-slot';
+        document.body.appendChild(slot);
     }
+    const el = document.createElement('div');
+    el.className = `alert alert-${type}`;
+    el.style.boxShadow = '0 8px 24px rgba(9, 9, 11, 0.08)';
+    el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+    slot.appendChild(el);
+    setTimeout(() => el.remove(), 4200);
 }
 
-// Modal functions
-function openModal(modalId) {
-    const modal = document.getElementById(modalId);
-    if (modal) modal.classList.add('active');
-}
-
-function closeModal(modalId) {
-    const modal = document.getElementById(modalId);
-    if (modal) modal.classList.remove('active');
-}
-
-// Export table to CSV
 function exportTableToCSV(tableId, filename) {
     const table = document.getElementById(tableId);
     if (!table) {
@@ -153,7 +119,6 @@ function exportTableToCSV(tableId, filename) {
     }
     const rows = table.querySelectorAll('tr');
     const csv = [];
-
     rows.forEach(row => {
         const cols = row.querySelectorAll('td, th');
         const csvRow = [];
@@ -163,7 +128,6 @@ function exportTableToCSV(tableId, filename) {
         });
         csv.push(csvRow.join(','));
     });
-
     const blob = new Blob([csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -176,33 +140,33 @@ function exportTableToCSV(tableId, filename) {
     window.URL.revokeObjectURL(url);
 }
 
-// Print page
 function printPage() {
     window.print();
 }
 
-// Loading indicator
-function showLoading(label = 'Querying RAG Index...') {
+function showLoading(label = 'Searching knowledge base…') {
     if (document.getElementById('loading-indicator')) return;
-    const loadingDiv = document.createElement('div');
-    loadingDiv.id = 'loading-indicator';
-    loadingDiv.style.cssText = `
+    const pill = document.createElement('div');
+    pill.id = 'loading-indicator';
+    pill.style.cssText = `
         position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(10, 25, 47, 0.55);
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #09090B;
+        color: #FFFFFF;
+        padding: 9px 18px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-family: var(--mono);
+        box-shadow: 0 8px 24px rgba(9, 9, 11, 0.18);
         z-index: 9999;
     `;
-    loadingDiv.innerHTML = `<div style="background: white; padding: 26px 34px; border-radius: 4px; font-size: 16px; font-weight: 500; color: #0A3D62; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">${escapeHtml(label)}</div>`;
-    document.body.appendChild(loadingDiv);
+    pill.textContent = label;
+    document.body.appendChild(pill);
 }
 
 function hideLoading() {
-    const loadingDiv = document.getElementById('loading-indicator');
-    if (loadingDiv) loadingDiv.remove();
+    const el = document.getElementById('loading-indicator');
+    if (el) el.remove();
 }

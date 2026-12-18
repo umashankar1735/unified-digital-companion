@@ -3,284 +3,126 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reports - Unified Digital Companion</title>
+    <title>Reports &amp; Exports — Unified Digital Companion</title>
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <!-- Header -->
-    <header class="header">
-        <div class="header-left">
-            <h1 class="project-title">UDC System</h1>
-        </div>
-        <div class="header-center">
-            <span class="institution">Unified Digital Companion</span>
-        </div>
-        <div class="header-right">
-            <span class="user-role">Admin</span>
-            <button class="btn-secondary" onclick="logout()">Logout</button>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="index.html" class="brand">
+                <span class="brand-mark">U</span>
+                <span>Unified Digital Companion</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary Navigation">
+                <a href="index.html" class="nav-link">Ask</a>
+                <a href="legal-module.html" class="nav-link">Legal</a>
+                <a href="university-module.html" class="nav-link">Campus</a>
+                <a href="analysis.html" class="nav-link">Metrics</a>
+                <a href="reports.html" class="nav-link active">Reports</a>
+                <a href="settings.html" class="nav-link">Settings</a>
+                <a href="help.html" class="nav-link">Help</a>
+            </nav>
+            <div class="topbar-right">
+                <span id="apiStatusPill" class="api-pill api-waking">Connecting…</span>
+            </div>
         </div>
     </header>
 
-    <!-- Navigation -->
-    <nav class="navigation">
-        <a href="index.html" class="nav-link">Dashboard</a>
-        <a href="legal-module.html" class="nav-link">Legal Awareness</a>
-        <a href="university-module.html" class="nav-link">University Support</a>
-        <a href="analysis.html" class="nav-link">Analysis</a>
-        <a href="reports.html" class="nav-link active">Reports</a>
-        <a href="settings.html" class="nav-link">Settings</a>
-        <a href="help.html" class="nav-link">Help</a>
-    </nav>
-
-    <!-- Main Content -->
-    <main class="main-content">
-        <!-- Breadcrumbs -->
-        <div class="breadcrumbs">
-            <span><a href="index.html">Home</a></span> / <span class="current">Reports</span>
-        </div>
-
-        <!-- Page Title -->
+    <main class="main-content narrow">
         <div class="page-header">
-            <h2>📄 System Reports & Documentation</h2>
-            <p>Generate and download evaluation reports for presentations and publications</p>
+            <div>
+                <h1>Reports &amp; Exports</h1>
+                <p>Springer publication artifacts, curated CSV corpora, and live API telemetry downloads</p>
+            </div>
+            <div class="action-buttons">
+                <button type="button" class="btn-primary" onclick="downloadResultsJSON()">Full Report (JSON)</button>
+                <button type="button" class="btn-secondary" onclick="downloadMetricsCSV()">Metrics (CSV)</button>
+            </div>
         </div>
 
-        <!-- Quick Actions -->
-        <section class="content-section">
-            <h3>Quick Download</h3>
-            <div class="action-buttons">
-                <button class="btn-primary" onclick="downloadFullReport()">Download Complete Report (PDF)</button>
-                <button class="btn-secondary" onclick="downloadMetricsCSV()">Download Metrics (CSV)</button>
-                <button class="btn-secondary" onclick="downloadDatasets()">Download Datasets (ZIP)</button>
-            </div>
-        </section>
-
-        <!-- Legal Module Report -->
-        <section class="content-section">
-            <h3>⚖️ Legal Awareness Module Report</h3>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Section</th>
-                        <th>Details</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Performance Metrics</strong></td>
-                        <td>Corpus EM: 99.6% | F1: 99.7% · Springer Paper Ch. 26: 48.7% EM | 62.4% F1 | 82.3% Grounding | 7.9% Hallucination</td>
-                        <td><button class="btn-secondary" onclick="downloadLegalMetrics()">Download</button></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Dataset Information</strong></td>
-                        <td>9,763 QA pairs (IndicLegalQA: 9,701 | IPC: 28 | Procedural: 10 | Filtered Synthetic: 24)</td>
-                        <td><button class="btn-secondary" onclick="downloadLegalDataset()">Download</button></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Model Architecture</strong></td>
-                        <td>Legal-BERT + Hybrid RAG + PII Redaction + ERSS 112 Safety Guard</td>
-                        <td><button class="btn-secondary" onclick="downloadArchDiagram()">View Diagram</button></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Training Configuration</strong></td>
-                        <td>3 epochs | Batch size: 16 | Learning rate: 2e-5</td>
-                        <td><button class="btn-secondary" onclick="downloadTrainingLog()">View Logs</button></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Sample Predictions</strong></td>
-                        <td>500 evaluation samples with ground truth comparison</td>
-                        <td><button class="btn-secondary" onclick="downloadSamples('legal')">Download</button></td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <!-- University Module Report -->
-        <section class="content-section">
-            <h3>🎓 University Support Module Report</h3>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Section</th>
-                        <th>Details</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Performance Metrics</strong></td>
-                        <td>EM: 66.5% | F1: 77.6% | Grounding: 100% | Hallucination: 0%</td>
-                        <td><button class="btn-secondary" onclick="downloadUniversityMetrics()">Download</button></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Dataset Information</strong></td>
-                        <td>503 QA pairs (IT: 20.9% | Library: 20.5% | Sports: 19.9% | Student Affairs: 19.3% | Timetables: 18.5%)</td>
-                        <td><button class="btn-secondary" onclick="downloadUniversityDataset()">Download</button></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Retrieval Architecture</strong></td>
-                        <td>RRF Hybrid: BM25 + FAISS + CrossEncoder Reranking + Extractive Fallback</td>
-                        <td><button class="btn-secondary" onclick="downloadArchDiagram()">View Diagram</button></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Index Configuration</strong></td>
-                        <td>FAISS: 503 vectors | BM25: 503 documents | Threshold: 0.45</td>
-                        <td><button class="btn-secondary" onclick="downloadIndexInfo()">View Info</button></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Sample Predictions</strong></td>
-                        <td>200 evaluation samples with retrieval scores</td>
-                        <td><button class="btn-secondary" onclick="downloadSamples('university')">Download</button></td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <!-- Intent Routing Report -->
-        <section class="content-section">
-            <h3>🔀 Intent Routing Module Report</h3>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Metric</th>
-                        <th>Value</th>
-                        <th>Description</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Accuracy</strong></td>
-                        <td>94.1%</td>
-                        <td>Percentage of correctly routed queries</td>
-                    </tr>
-                    <tr>
-                        <td><strong>F1 Score</strong></td>
-                        <td>0.92</td>
-                        <td>Harmonic mean of precision and recall</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Escalation Rate</strong></td>
-                        <td>6.2%</td>
-                        <td>Queries requiring human intervention</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Avg. Latency</strong></td>
-                        <td>0.53s</td>
-                        <td>Time to route query to appropriate module</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Throughput</strong></td>
-                        <td>11.3 req/s</td>
-                        <td>Maximum requests processed per second</td>
-                    </tr>
-                </tbody>
-            </table>
-            <div style="margin-top: 15px;">
-                <button class="btn-secondary" onclick="downloadRoutingReport()">Download Full Routing Report</button>
-            </div>
-        </section>
-
-        <!-- Published Research Papers -->
-        <section class="content-section">
-            <h3>📚 Published Research & Documentation</h3>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Document</th>
-                        <th>Description</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>CRC_587.pdf</strong></td>
-                        <td>Springer LNEE Vol. 1694 · Chapter 26 (DOI: 10.1007/978-981-92-6632-6_26)</td>
-                        <td><span class="status-badge success">Published</span></td>
-                        <td><button class="btn-secondary" onclick="openPaper()">View PDF</button></td>
-                    </tr>
-                    <tr>
-                        <td><strong>System Architecture</strong></td>
-                        <td>Detailed architecture diagram (Figure 1 from paper)</td>
-                        <td><span class="status-badge success">Available</span></td>
-                        <td><button class="btn-secondary" onclick="viewArchitecture()">View</button></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Evaluation Code</strong></td>
-                        <td>evaluate_udc_system.py - Complete evaluation script</td>
-                        <td><span class="status-badge success">Verified</span></td>
-                        <td><button class="btn-secondary" onclick="downloadEvalScript()">Download</button></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Results JSON</strong></td>
-                        <td>UDC_PAPER_METRICS.json - Machine-readable metrics</td>
-                        <td><span class="status-badge success">Updated</span></td>
-                        <td><button class="btn-secondary" onclick="downloadResultsJSON()">Download</button></td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <!-- Report History -->
-        <section class="content-section">
-            <h3>📅 Report Generation History</h3>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Report Type</th>
-                        <th>Generated By</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>2026-01-27 15:14</td>
-                        <td>Complete System Evaluation</td>
-                        <td>Admin</td>
-                        <td><span class="status-badge success">Success</span></td>
-                        <td><button class="btn-secondary" onclick="downloadHistoricalReport('2026-01-27')">Download</button></td>
-                    </tr>
-                    <tr>
-                        <td>2026-01-25 10:30</td>
-                        <td>Legal Module Training Report</td>
-                        <td>Admin</td>
-                        <td><span class="status-badge success">Success</span></td>
-                        <td><button class="btn-secondary" onclick="downloadHistoricalReport('2026-01-25')">Download</button></td>
-                    </tr>
-                    <tr>
-                        <td>2026-01-20 14:45</td>
-                        <td>University Module Index Build</td>
-                        <td>Admin</td>
-                        <td><span class="status-badge success">Success</span></td>
-                        <td><button class="btn-secondary" onclick="downloadHistoricalReport('2026-01-20')">Download</button></td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <!-- Presentation Materials -->
-        <section class="content-section">
-            <h3>🎤 Research &amp; Repository Links</h3>
-            <div class="info-grid">
-                <div class="info-item">
-                    <strong>Conference Paper:</strong> CRC_587.pdf (Springer LNEE Vol. 1694 · Ch. 26 · DOI: 10.1007/978-981-92-6632-6_26)
-                    <button class="btn-secondary" onclick="openPaper()" style="margin-left: 10px;">Open PDF</button>
+        <h3 style="font-size: 12px; font-family: var(--mono); text-transform: uppercase; color: var(--ink-subtle); margin-bottom: 10px;">Publication</h3>
+        <div class="list-group">
+            <div class="list-row">
+                <div>
+                    <div class="list-row-title">Springer LNEE Chapter 26 (CRC_587.pdf)</div>
+                    <div class="list-row-sub">Advancements in IoT, Networking, and Cloud Computing · Vol. 1694 · DOI: 10.1007/978-981-92-6632-6_26</div>
                 </div>
-                <div class="info-item">
-                    <strong>Source Code:</strong> github.com/umashankar1735/unified-digital-companion
-                    <button class="btn-secondary" onclick="window.open('https://github.com/umashankar1735/unified-digital-companion', '_blank')" style="margin-left: 10px;">Open GitHub</button>
+                <div class="action-buttons">
+                    <button type="button" class="btn-secondary" onclick="openPaper()">Open PDF</button>
+                    <button type="button" class="btn-ghost" onclick="copyBibtex()">Copy BibTeX</button>
                 </div>
             </div>
-        </section>
+            <div class="list-row">
+                <div>
+                    <div class="list-row-title">Evaluation Runner &amp; Source Code</div>
+                    <div class="list-row-sub">github.com/umashankar1735/unified-digital-companion</div>
+                </div>
+                <button type="button" class="btn-ghost" onclick="window.open('https://github.com/umashankar1735/unified-digital-companion', '_blank')">Open GitHub ↗</button>
+            </div>
+        </div>
+
+        <h3 style="font-size: 12px; font-family: var(--mono); text-transform: uppercase; color: var(--ink-subtle); margin-bottom: 10px;">Datasets</h3>
+        <div class="list-group">
+            <div class="list-row">
+                <div>
+                    <div class="list-row-title">Legal Awareness Corpus (9,763 QA)</div>
+                    <div class="list-row-sub">IndicLegalQA (9,701) + IPC Statutes (28) + Procedural (10) + Synthetic (24)</div>
+                </div>
+                <button type="button" class="btn-secondary" onclick="downloadLegalDataset()">Download CSV</button>
+            </div>
+            <div class="list-row">
+                <div>
+                    <div class="list-row-title">University Support Corpus (503 FAQ)</div>
+                    <div class="list-row-sub">IT (20.9%) · Library (20.5%) · Sports (19.9%) · Student Affairs (19.3%) · Timetables (18.5%)</div>
+                </div>
+                <button type="button" class="btn-secondary" onclick="downloadUniversityDataset()">Download CSV</button>
+            </div>
+        </div>
+
+        <h3 style="font-size: 12px; font-family: var(--mono); text-transform: uppercase; color: var(--ink-subtle); margin-bottom: 10px;">Module Telemetry &amp; Samples</h3>
+        <div class="list-group">
+            <div class="list-row">
+                <div>
+                    <div class="list-row-title">Legal Awareness Metrics &amp; Sample Query</div>
+                    <div class="list-row-sub">Corpus EM: 99.6% · Paper Ch. 26: 48.7% EM / 82.3% Grounding / 7.9% Hallucination</div>
+                </div>
+                <div class="action-buttons">
+                    <button type="button" class="btn-ghost" onclick="downloadLegalMetrics()">Metrics JSON</button>
+                    <button type="button" class="btn-ghost" onclick="downloadSamples('legal')">Live Sample</button>
+                </div>
+            </div>
+            <div class="list-row">
+                <div>
+                    <div class="list-row-title">Campus Support Metrics &amp; Sample Query</div>
+                    <div class="list-row-sub">RRF Hybrid (BM25 + FAISS) · Corpus EM: 66.5% / F1: 77.6% · HITL Threshold: 0.45</div>
+                </div>
+                <div class="action-buttons">
+                    <button type="button" class="btn-ghost" onclick="downloadUniversityMetrics()">Metrics JSON</button>
+                    <button type="button" class="btn-ghost" onclick="downloadSamples('university')">Live Sample</button>
+                </div>
+            </div>
+            <div class="list-row">
+                <div>
+                    <div class="list-row-title">Live Server Logs &amp; Index State</div>
+                    <div class="list-row-sub">Masked runtime events (/api/logs) and health telemetry</div>
+                </div>
+                <div class="action-buttons">
+                    <button type="button" class="btn-ghost" onclick="downloadTrainingLog()">Logs JSON</button>
+                    <button type="button" class="btn-ghost" onclick="downloadIndexInfo()">Health JSON</button>
+                </div>
+            </div>
+        </div>
     </main>
 
-    <!-- Footer -->
     <footer class="footer">
-        <p>&copy; 2026 Unified Digital Companion (UDC) · Springer LNEE Vol. 1694 (DOI: 10.1007/978-981-92-6632-6_26). All rights reserved.</p>
+        <div class="footer-inner">
+            <span>Unified Digital Companion · DOI: 10.1007/978-981-92-6632-6_26</span>
+            <div class="footer-links">
+                <a href="index.html">Ask</a>
+                <a href="analysis.html">Metrics</a>
+                <a href="settings.html">Settings</a>
+            </div>
+        </div>
     </footer>
 
     <script src="config.js"></script>
@@ -302,29 +144,38 @@
             window.URL.revokeObjectURL(url);
         }
 
-        async function downloadFullReport() {
-            await downloadResultsJSON();
+        function copyBibtex() {
+            const bib = `@inproceedings{lakshmi2027unified,
+  title     = {Unified Digital Companion: A Scalable AI Framework for Legal Awareness and Contextual Public Support},
+  author    = {Lakshmi, S. Gani and Himaja, S. Purva and Shankar, K. Sai Uma and Reddy, P. Mohan and Reddy, P. Kushal Shiva Charith},
+  booktitle = {Advancements in IoT, Networking, and Cloud Computing},
+  series    = {Lecture Notes in Electrical Engineering (LNEE)},
+  volume    = {1694},
+  chapter   = {26},
+  publisher = {Springer Nature},
+  year      = {2027},
+  doi       = {10.1007/978-981-92-6632-6_26}
+}`;
+            navigator.clipboard.writeText(bib).then(
+                () => showAlert('BibTeX copied to clipboard.', 'success'),
+                () => showAlert('Clipboard access unavailable.', 'warning')
+            );
         }
 
         function downloadMetricsCSV() {
-            const csvContent = `Module,EM,F1,Grounding,Hallucination\nLegal Awareness,99.6,99.7,100.0,0.0\nUniversity Support,66.5,77.6,100.0,0.0\nIntent Routing,94.1,92.0,100.0,0.0`;
+            const csvContent = `Benchmark,EM,F1,Grounding,Hallucination\nSpringer Paper Ch26 (Proposed),48.7,62.4,82.3,7.9\nLegal Corpus Retrieval,99.6,99.7,100.0,0.0\nUniversity Corpus Retrieval,66.5,77.6,100.0,0.0\nIntent Routing,94.1,92.0,100.0,0.0`;
             const blob = new Blob([csvContent], { type: 'text/csv' });
             const url = window.URL.createObjectURL(blob);
             triggerDownload(url, 'udc_metrics.csv');
             window.URL.revokeObjectURL(url);
-            showAlert('Metrics CSV downloaded successfully!', 'success');
-        }
-
-        function downloadDatasets() {
-            downloadLegalDataset();
-            setTimeout(downloadUniversityDataset, 400);
+            showAlert('Exported udc_metrics.csv', 'success');
         }
 
         async function downloadLegalMetrics() {
             try {
                 const m = await apiFetch('/api/metrics', { method: 'GET', headers: {} });
                 downloadJSON({ legal: m.complete_evaluation?.modules?.legal_awareness || {}, paper: m.paper_metrics?.legal_module || {} }, 'udc_legal_metrics.json');
-                showAlert('Legal module metrics downloaded!', 'success');
+                showAlert('Downloaded legal metrics.', 'success');
             } catch (err) {
                 showAlert(`Failed: ${err.message}`, 'error');
             }
@@ -332,14 +183,14 @@
 
         function downloadLegalDataset() {
             triggerDownload(apiUrl('/api/download/dataset/legal'), 'final_merged_legal_qa.csv');
-            showAlert('Downloading Legal dataset (9,763 QA pairs)...', 'success');
+            showAlert('Downloading Legal dataset CSV…', 'success');
         }
 
         async function downloadUniversityMetrics() {
             try {
                 const m = await apiFetch('/api/metrics', { method: 'GET', headers: {} });
                 downloadJSON({ university: m.complete_evaluation?.modules?.university_support || {}, paper: m.paper_metrics?.university_module || {} }, 'udc_university_metrics.json');
-                showAlert('University module metrics downloaded!', 'success');
+                showAlert('Downloaded university metrics.', 'success');
             } catch (err) {
                 showAlert(`Failed: ${err.message}`, 'error');
             }
@@ -347,18 +198,14 @@
 
         function downloadUniversityDataset() {
             triggerDownload(apiUrl('/api/download/dataset/university'), 'campus_passages.csv');
-            showAlert('Downloading Campus dataset (503 QA pairs)...', 'success');
-        }
-
-        function downloadArchDiagram() {
-            window.location.href = 'help.html#getting-started';
+            showAlert('Downloading Campus dataset CSV…', 'success');
         }
 
         async function downloadTrainingLog() {
             try {
                 const data = await apiFetch('/api/logs', { method: 'GET', headers: {} });
                 downloadJSON(data, 'udc_runtime_logs.json');
-                showAlert('Runtime logs downloaded!', 'success');
+                showAlert('Downloaded runtime logs.', 'success');
             } catch (err) {
                 showAlert(`Failed: ${err.message}`, 'error');
             }
@@ -370,7 +217,7 @@
                 const endpoint = module === 'legal' ? '/api/legal/ask' : '/api/university/ask';
                 const res = await apiFetch(endpoint, { method: 'POST', body: JSON.stringify({ question: sampleQ, top_k: 5 }) });
                 downloadJSON(res, `udc_${module}_sample_predictions.json`);
-                showAlert(`${module} live sample predictions downloaded!`, 'success');
+                showAlert(`Downloaded ${module} sample response.`, 'success');
             } catch (err) {
                 showAlert(`Failed: ${err.message}`, 'error');
             }
@@ -380,17 +227,7 @@
             try {
                 const h = await apiFetch('/health', { method: 'GET', headers: {} });
                 downloadJSON(h, 'udc_index_status.json');
-                showAlert('Live index telemetry downloaded!', 'success');
-            } catch (err) {
-                showAlert(`Failed: ${err.message}`, 'error');
-            }
-        }
-
-        async function downloadRoutingReport() {
-            try {
-                const m = await apiFetch('/api/metrics', { method: 'GET', headers: {} });
-                downloadJSON(m.paper_metrics?.intent_routing || {}, 'udc_intent_routing_report.json');
-                showAlert('Intent routing report downloaded!', 'success');
+                showAlert('Downloaded health status.', 'success');
             } catch (err) {
                 showAlert(`Failed: ${err.message}`, 'error');
             }
@@ -400,26 +237,14 @@
             window.open(apiUrl('/api/download/paper'), '_blank');
         }
 
-        function viewArchitecture() {
-            window.location.href = 'help.html#getting-started';
-        }
-
-        function downloadEvalScript() {
-            window.open('https://github.com/umashankar1735/unified-digital-companion/blob/main/evaluate_udc_system.py', '_blank');
-        }
-
         async function downloadResultsJSON() {
             try {
                 const data = await apiFetch('/api/metrics', { method: 'GET', headers: {} });
                 downloadJSON(data, 'UDC_Complete_Report.json');
-                showAlert('Complete evaluation JSON downloaded!', 'success');
+                showAlert('Downloaded UDC_Complete_Report.json', 'success');
             } catch (err) {
                 showAlert(`Download failed: ${err.message}`, 'error');
             }
-        }
-
-        function downloadHistoricalReport() {
-            downloadFullReport();
         }
     </script>
 </body>

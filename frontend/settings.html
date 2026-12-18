@@ -3,320 +3,154 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Settings - Unified Digital Companion</title>
+    <title>Settings — Unified Digital Companion</title>
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <!-- Header -->
-    <header class="header">
-        <div class="header-left">
-            <h1 class="project-title">UDC System</h1>
-        </div>
-        <div class="header-center">
-            <span class="institution">Unified Digital Companion</span>
-        </div>
-        <div class="header-right">
-            <span class="user-role">Admin</span>
-            <button class="btn-secondary" onclick="logout()">Logout</button>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="index.html" class="brand">
+                <span class="brand-mark">U</span>
+                <span>Unified Digital Companion</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary Navigation">
+                <a href="index.html" class="nav-link">Ask</a>
+                <a href="legal-module.html" class="nav-link">Legal</a>
+                <a href="university-module.html" class="nav-link">Campus</a>
+                <a href="analysis.html" class="nav-link">Metrics</a>
+                <a href="reports.html" class="nav-link">Reports</a>
+                <a href="settings.html" class="nav-link active">Settings</a>
+                <a href="help.html" class="nav-link">Help</a>
+            </nav>
+            <div class="topbar-right">
+                <span id="apiStatusPill" class="api-pill api-waking">Connecting…</span>
+            </div>
         </div>
     </header>
 
-    <!-- Navigation -->
-    <nav class="navigation">
-        <a href="index.html" class="nav-link">Dashboard</a>
-        <a href="legal-module.html" class="nav-link">Legal Awareness</a>
-        <a href="university-module.html" class="nav-link">University Support</a>
-        <a href="analysis.html" class="nav-link">Analysis</a>
-        <a href="reports.html" class="nav-link">Reports</a>
-        <a href="settings.html" class="nav-link active">Settings</a>
-        <a href="help.html" class="nav-link">Help</a>
-    </nav>
-
-    <!-- Main Content -->
-    <main class="main-content">
-        <!-- Breadcrumbs -->
-        <div class="breadcrumbs">
-            <span><a href="index.html">Home</a></span> / <span class="current">Settings</span>
-        </div>
-
-        <!-- Page Title -->
+    <main class="main-content narrow">
         <div class="page-header">
-            <h2>⚙️ System Configuration & Settings</h2>
-            <p>Manage system parameters and view technical specifications</p>
+            <div>
+                <h1>Runtime Settings</h1>
+                <p>Tune live retrieval cutoffs, hybrid weights, API endpoint, and server cache</p>
+            </div>
+            <button type="button" class="btn-secondary" onclick="exportConfig()">Export JSON</button>
         </div>
 
-        <!-- System Information -->
-        <section class="content-section">
-            <h3>System Information</h3>
-            <table class="data-table">
-                <tr>
-                    <td><strong>System Name:</strong></td>
-                    <td>UDC (Unified Digital Companion)</td>
-                </tr>
-                <tr>
-                    <td><strong>Version:</strong></td>
-                    <td>2.0.0 (Springer LNEE Ch. 26 · Production)</td>
-                </tr>
-                <tr>
-                    <td><strong>Publication DOI:</strong></td>
-                    <td>10.1007/978-981-92-6632-6_26 (LNEE Vol. 1694, Advancements in IoT, Networking, and Cloud Computing)</td>
-                </tr>
-                <tr>
-                    <td><strong>Authors:</strong></td>
-                    <td>S. Gani Lakshmi, S. Purva Himaja, K. Sai Uma Shankar (Corresponding), P. Mohan Reddy, P. Kushal Shiva Charith Reddy</td>
-                </tr>
-                <tr>
-                    <td><strong>Institution:</strong></td>
-                    <td>Amrita Vishwa Vidyapeetham, Amaravati</td>
-                </tr>
-                <tr>
-                    <td><strong>Department:</strong></td>
-                    <td>Computer Science & Engineering</td>
-                </tr>
-            </table>
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Legal Awareness Retrieval</h3>
+                <span class="panel-sub">POST /api/legal/ask</span>
+            </div>
+            <form id="legalSettingsForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="legalTopK">Top-K Matches</label>
+                        <input type="number" id="legalTopK" value="5" min="1" max="20" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="legalConfidence">Confidence Threshold</label>
+                        <input type="number" id="legalConfidence" value="0.7" min="0" max="1" step="0.05" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="legalMaxLength">Max Response Tokens</label>
+                        <input type="number" id="legalMaxLength" value="256" min="64" max="512" step="64" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Save Legal Settings</button>
+            </form>
         </section>
 
-        <!-- Technology Stack -->
-        <section class="content-section">
-            <h3>Technology Stack</h3>
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Campus Hybrid Retrieval &amp; HITL</h3>
+                <span class="panel-sub">BM25 + Dense Weight = 1.0</span>
+            </div>
+            <form id="universitySettingsForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="universityTopK">Top-K Matches</label>
+                        <input type="number" id="universityTopK" value="5" min="1" max="20" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="universityConfidence">Escalation Threshold</label>
+                        <input type="number" id="universityConfidence" value="0.45" min="0" max="1" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="universityBM25Weight">BM25 Sparse Weight</label>
+                        <input type="number" id="universityBM25Weight" value="0.35" min="0" max="1" step="0.05" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="universityFAISSWeight">Dense Weight</label>
+                        <input type="number" id="universityFAISSWeight" value="0.65" min="0" max="1" step="0.05" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Save Campus Weights</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h3>API Endpoint, Cache &amp; Diagnostics</h3>
+                <span class="panel-sub">Same-origin or custom FastAPI host</span>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="backendBaseUrl">Backend API Base URL Override</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="backendBaseUrl" placeholder="https://unified-digital-companion.onrender.com" style="flex: 1;">
+                    <button type="button" class="btn-secondary" onclick="saveBackendOverride()">Apply URL</button>
+                </div>
+            </div>
+            <form id="performanceSettingsForm" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 8px; border-top: 1px solid var(--surface-subtle);">
+                <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink);">
+                    <input type="checkbox" id="cacheEnabled" checked>
+                    Enable In-Memory Response Cache
+                </label>
+                <button type="submit" class="btn-secondary">Update Cache Flag</button>
+            </form>
+            <div class="action-buttons" style="margin-top: 16px;">
+                <button type="button" class="btn-secondary" onclick="clearCache()">Clear Cache</button>
+                <button type="button" class="btn-secondary" onclick="rebuildIndices()">Rebuild Indices</button>
+                <button type="button" class="btn-ghost" onclick="viewLogs()">Inspect Server Logs &amp; Escalations</button>
+            </div>
+            <pre id="logsPanel" class="code-block" style="display: none; margin-top: 14px;"></pre>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Publication &amp; Provenance</h3>
+                <span class="status-badge neutral">Springer LNEE Vol. 1694</span>
+            </div>
             <div class="info-grid">
                 <div class="info-item">
-                    <strong>Backend Framework:</strong> Flask (Legal), FastAPI (University)
+                    <strong>Chapter &amp; Book</strong>
+                    Ch. 26 · Advancements in IoT, Networking, and Cloud Computing
                 </div>
                 <div class="info-item">
-                    <strong>Frontend:</strong> HTML5, CSS3, JavaScript
+                    <strong>DOI</strong>
+                    10.1007/978-981-92-6632-6_26
                 </div>
                 <div class="info-item">
-                    <strong>Legal Model:</strong> InLegalBERT (BERT-based fine-tuned)
+                    <strong>Authors</strong>
+                    S. Gani Lakshmi, S. Purva Himaja, K. Sai Uma Shankar*, P. Mohan Reddy, P. Kushal Shiva Charith Reddy
                 </div>
                 <div class="info-item">
-                    <strong>University Model:</strong> T5-Small (Google Research)
-                </div>
-                <div class="info-item">
-                    <strong>Retrieval:</strong> BM25 + FAISS (Hybrid)
-                </div>
-                <div class="info-item">
-                    <strong>Reranker:</strong> CrossEncoder (ms-marco-MiniLM-L-6-v2)
-                </div>
-                <div class="info-item">
-                    <strong>Embeddings:</strong> sentence-transformers/all-MiniLM-L6-v2
-                </div>
-                <div class="info-item">
-                    <strong>Programming Language:</strong> Python 3.9
-                </div>
-                <div class="info-item">
-                    <strong>Database:</strong> FAISS Vector Store, CSV Datasets
-                </div>
-                <div class="info-item">
-                    <strong>Deployment:</strong> Docker (Containerized)
+                    <strong>Affiliation</strong>
+                    School of Computing, Amrita Vishwa Vidyapeetham, Amaravati
                 </div>
             </div>
-        </section>
-
-        <!-- Legal Module Configuration -->
-        <section class="content-section">
-            <h3>⚖️ Legal Awareness Module Settings</h3>
-            <form id="legalSettingsForm">
-                <div class="form-group">
-                    <label for="legalTopK">Number of Results (Top-K): <span class="required">*</span></label>
-                    <input type="number" id="legalTopK" value="5" min="1" max="20" required>
-                </div>
-                <div class="form-group">
-                    <label for="legalConfidence">Confidence Threshold: <span class="required">*</span></label>
-                    <input type="number" id="legalConfidence" value="0.45" min="0" max="1" step="0.01" required>
-                </div>
-                <div class="form-group">
-                    <label for="legalMaxLength">Max Answer Length (tokens): <span class="required">*</span></label>
-                    <input type="number" id="legalMaxLength" value="512" min="128" max="1024" step="64" required>
-                </div>
-                <div class="form-group">
-                    <label for="legalModelPath">Model Path:</label>
-                    <input type="text" id="legalModelPath" value="/models/fine_tuned_legal_bert/" disabled>
-                </div>
-                <div class="form-group">
-                    <label for="legalDatasetPath">Dataset Path:</label>
-                    <input type="text" id="legalDatasetPath" value="/data/merged_qa_dataset.csv" disabled>
-                </div>
-                <button type="submit" class="btn-primary">Update Legal Settings</button>
-            </form>
-        </section>
-
-        <!-- University Module Configuration -->
-        <section class="content-section">
-            <h3>🎓 University Support Module Settings</h3>
-            <form id="universitySettingsForm">
-                <div class="form-group">
-                    <label for="universityTopK">Number of Results (Top-K): <span class="required">*</span></label>
-                    <input type="number" id="universityTopK" value="5" min="1" max="20" required>
-                </div>
-                <div class="form-group">
-                    <label for="universityConfidence">Confidence Threshold: <span class="required">*</span></label>
-                    <input type="number" id="universityConfidence" value="0.45" min="0" max="1" step="0.01" required>
-                </div>
-                <div class="form-group">
-                    <label for="universityBM25Weight">BM25 Weight (Hybrid): <span class="required">*</span></label>
-                    <input type="number" id="universityBM25Weight" value="0.3" min="0" max="1" step="0.1" required>
-                </div>
-                <div class="form-group">
-                    <label for="universityFAISSWeight">FAISS Weight (Hybrid): <span class="required">*</span></label>
-                    <input type="number" id="universityFAISSWeight" value="0.7" min="0" max="1" step="0.1" required>
-                </div>
-                <div class="form-group">
-                    <label for="universityIndexPath">Index Path:</label>
-                    <input type="text" id="universityIndexPath" value="/indices/" disabled>
-                </div>
-                <button type="submit" class="btn-primary">Update University Settings</button>
-            </form>
-        </section>
-
-        <!-- API Configuration -->
-        <section class="content-section">
-            <h3>🔌 API Endpoints Configuration</h3>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Service</th>
-                        <th>Endpoint</th>
-                        <th>Port</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Unified Intent Router API</strong></td>
-                        <td><code>/api/route</code> (POST)</td>
-                        <td>Unified (8000 / Cloud)</td>
-                        <td><span class="status-badge success">Active</span></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Legal Awareness API</strong></td>
-                        <td><code>/api/legal/ask</code> &amp; <code>/api/v1/ask</code></td>
-                        <td>Unified (8000 / Cloud)</td>
-                        <td><span class="status-badge success">Active</span></td>
-                    </tr>
-                    <tr>
-                        <td><strong>University Support API</strong></td>
-                        <td><code>/api/university/ask</code> &amp; <code>/ask</code></td>
-                        <td>Unified (8000 / Cloud)</td>
-                        <td><span class="status-badge success">Active</span></td>
-                    </tr>
-                </tbody>
-            </table>
-            <div class="form-group" style="margin-top: 20px;">
-                <label for="backendBaseUrl">Backend API Base URL Override (optional, leave empty for same-origin / default Render backend):</label>
-                <div style="display: flex; gap: 10px;">
-                    <input type="text" id="backendBaseUrl" placeholder="https://unified-digital-companion.onrender.com" style="flex: 1;">
-                    <button type="button" class="btn-primary" onclick="saveBackendOverride()">Save API URL</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Performance Settings -->
-        <section class="content-section">
-            <h3>⚡ Performance & Resource Settings</h3>
-            <form id="performanceSettingsForm">
-                <div class="form-group">
-                    <label for="batchSize">Batch Size: <span class="required">*</span></label>
-                    <input type="number" id="batchSize" value="16" min="1" max="64" step="8" required>
-                </div>
-                <div class="form-group">
-                    <label for="maxConcurrent">Max Concurrent Requests: <span class="required">*</span></label>
-                    <input type="number" id="maxConcurrent" value="10" min="1" max="100" required>
-                </div>
-                <div class="form-group">
-                    <label for="timeout">Request Timeout (seconds): <span class="required">*</span></label>
-                    <input type="number" id="timeout" value="30" min="5" max="300" step="5" required>
-                </div>
-                <div class="form-group">
-                    <label for="cacheEnabled">Enable Response Caching:</label>
-                    <input type="checkbox" id="cacheEnabled" checked>
-                </div>
-                <button type="submit" class="btn-primary">Update Performance Settings</button>
-            </form>
-        </section>
-
-        <!-- Dataset Statistics -->
-        <section class="content-section">
-            <h3>📊 Dataset Statistics</h3>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Dataset</th>
-                        <th>Module</th>
-                        <th>Records</th>
-                        <th>Last Updated</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>IndicLegalQA</td>
-                        <td>Legal Awareness</td>
-                        <td>9,701</td>
-                        <td>2026-01-20</td>
-                    </tr>
-                    <tr>
-                        <td>IPC Statutes (IPC-Era Snapshot)</td>
-                        <td>Legal Awareness</td>
-                        <td>28</td>
-                        <td>2026-01-20</td>
-                    </tr>
-                    <tr>
-                        <td>Procedural &amp; Filtered Synthetic</td>
-                        <td>Legal Awareness</td>
-                        <td>34 (10 + 24)</td>
-                        <td>2026-01-20</td>
-                    </tr>
-                    <tr>
-                        <td>Campus FAQ Dataset</td>
-                        <td>University Support</td>
-                        <td>503</td>
-                        <td>2026-01-20</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <!-- About Project -->
-        <section class="content-section">
-            <h3>ℹ️ About This Project</h3>
-            <div style="line-height: 1.8;">
-                <p><strong>Project Title:</strong> Unified Digital Companion (UDC): A Scalable AI Framework for Legal Awareness and Contextual Public Support</p>
-                
-                <p><strong>Objective:</strong> To develop a scalable, PII-safe RAG framework addressing legal awareness and contextual campus/public support with verifiable citations and human-in-the-loop escalation.</p>
-                
-                <p><strong>Key Features:</strong></p>
-                <ul style="margin-left: 20px; margin-top: 10px;">
-                    <li>Dual-module RAG architecture for Indian legal awareness and campus support</li>
-                    <li>Springer Ch. 26 published benchmark: 48.7% EM, 62.4% F1, 82.3% grounding, 7.9% hallucination (99.6% closed-corpus EM)</li>
-                    <li>Reciprocal Rank Fusion (RRF) across BM25 and FAISS with CrossEncoder reranking</li>
-                    <li>Ensemble-based intent routing achieving 94.1% accuracy (0.92 F1, 6.2% escalation)</li>
-                    <li>Automatic PII redaction (email/phone) + India ERSS 112 emergency &amp; BNS verification notices</li>
-                    <li>Free-tier lifetime deployment on Netlify (frontend) + Render FastAPI (backend)</li>
-                </ul>
-                
-                <p style="margin-top: 15px;"><strong>Research Contribution:</strong> Evaluated by 5 legal experts across 500 sampled answers (4.2/5 correctness, 3.4% critical risk flag rate) with component ablations demonstrating -6.8 pts (reranker) and -7.4 pts (router) drops.</p>
-                
-                <p style="margin-top: 15px;"><strong>Publication:</strong> Published in Springer LNEE Vol. 1694, Chapter 26 (<em>Advancements in IoT, Networking, and Cloud Computing</em>), DOI: <code>10.1007/978-981-92-6632-6_26</code>.</p>
-            </div>
-        </section>
-
-        <!-- Maintenance Actions -->
-        <section class="content-section">
-            <h3>🔧 Maintenance Actions</h3>
-            <div class="action-buttons">
-                <button class="btn-secondary" onclick="clearCache()">Clear Response Cache</button>
-                <button class="btn-secondary" onclick="rebuildIndices()">Rebuild Search Indices</button>
-                <button class="btn-secondary" onclick="exportConfig()">Export Configuration</button>
-                <button class="btn-secondary" onclick="viewLogs()">View System Logs</button>
-            </div>
-            <pre id="logsPanel" style="display:none; background:#1B2A49; color:#E8F5E9; padding:15px; margin-top:15px; overflow-x:auto; font-size:12px;"></pre>
         </section>
     </main>
 
-    <!-- Footer -->
     <footer class="footer">
-        <p>&copy; 2026 Unified Digital Companion (UDC) · Springer LNEE Vol. 1694 (DOI: 10.1007/978-981-92-6632-6_26). All rights reserved.</p>
+        <div class="footer-inner">
+            <span>Unified Digital Companion · DOI: 10.1007/978-981-92-6632-6_26</span>
+            <div class="footer-links">
+                <a href="index.html">Ask</a>
+                <a href="reports.html">Reports</a>
+                <a href="help.html">Help</a>
+            </div>
+        </div>
     </footer>
 
     <script src="config.js"></script>
@@ -332,6 +166,7 @@
                 const s = res.settings || {};
                 if (s.legal_top_k) document.getElementById('legalTopK').value = s.legal_top_k;
                 if (s.legal_confidence !== undefined) document.getElementById('legalConfidence').value = s.legal_confidence;
+                if (s.legal_max_length) document.getElementById('legalMaxLength').value = s.legal_max_length;
                 if (s.university_top_k) document.getElementById('universityTopK').value = s.university_top_k;
                 if (s.university_confidence !== undefined) document.getElementById('universityConfidence').value = s.university_confidence;
                 if (s.university_bm25_weight !== undefined) document.getElementById('universityBM25Weight').value = s.university_bm25_weight;
@@ -349,10 +184,9 @@
             }
             window.UDC_CONFIG.API_BASE = val || '';
             checkBackendHealth();
-            showAlert('Backend API endpoint saved!', 'success');
+            showAlert('Backend API endpoint saved.', 'success');
         }
 
-        // Legal Settings Form
         document.getElementById('legalSettingsForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             if (!validateForm(this)) return;
@@ -365,20 +199,19 @@
                     method: 'POST',
                     body: JSON.stringify({ legal_top_k: topK, legal_confidence: conf, legal_max_length: maxLen })
                 });
-                showAlert('Legal module settings saved cleanly!', 'success');
+                showAlert('Legal settings updated.', 'success');
             } catch (err) {
                 showAlert(`Failed: ${err.message}`, 'error');
             }
         });
 
-        // University Settings Form
         document.getElementById('universitySettingsForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             if (!validateForm(this)) return;
             const bm25 = parseFloat(document.getElementById('universityBM25Weight').value);
             const faiss = parseFloat(document.getElementById('universityFAISSWeight').value);
             if (Math.abs(bm25 + faiss - 1.0) > 0.02) {
-                showAlert('BM25 Weight + Dense/FAISS Weight must equal 1.0', 'error');
+                showAlert('BM25 Weight + Dense Weight must equal 1.0', 'error');
                 return;
             }
             const topK = parseInt(document.getElementById('universityTopK').value, 10);
@@ -394,30 +227,28 @@
                         university_dense_weight: faiss
                     })
                 });
-                showAlert('University hybrid retrieval weights saved!', 'success');
+                showAlert('Campus weights updated.', 'success');
             } catch (err) {
                 showAlert(`Failed: ${err.message}`, 'error');
             }
         });
 
-        // Performance Settings Form
         document.getElementById('performanceSettingsForm').addEventListener('submit', async function(e) {
             e.preventDefault();
-            if (!validateForm(this)) return;
             const cacheEnabled = document.getElementById('cacheEnabled').checked;
             try {
                 await apiFetch('/api/settings', {
                     method: 'POST',
                     body: JSON.stringify({ cache_enabled: cacheEnabled })
                 });
-                showAlert('Performance cache setting saved!', 'success');
+                showAlert('Cache policy updated.', 'success');
             } catch (err) {
                 showAlert(`Failed: ${err.message}`, 'error');
             }
         });
 
         async function clearCache() {
-            showLoading('Clearing server query cache...');
+            showLoading('Clearing cache…');
             try {
                 const res = await apiFetch('/api/cache/clear', { method: 'POST', body: '{}' });
                 showAlert(`Cleared ${res.cleared_entries} cached queries.`, 'success');
@@ -429,10 +260,10 @@
         }
 
         async function rebuildIndices() {
-            showLoading('Rebuilding BM25 + TF-IDF search indices...');
+            showLoading('Rebuilding BM25 + TF-IDF indices…');
             try {
                 const res = await apiFetch('/api/indices/rebuild', { method: 'POST', body: '{}' });
-                showAlert(`Rebuilt indices cleanly (${res.legal_records} Legal + ${res.university_records} Campus QA).`, 'success');
+                showAlert(`Rebuilt indices (${res.legal_records} Legal + ${res.university_records} Campus).`, 'success');
                 checkBackendHealth();
             } catch (err) {
                 showAlert(`Failed: ${err.message}`, 'error');
@@ -452,11 +283,9 @@
                     top_k: parseInt(document.getElementById('universityTopK').value, 10),
                     confidence_threshold: parseFloat(document.getElementById('universityConfidence').value),
                     bm25_weight: parseFloat(document.getElementById('universityBM25Weight').value),
-                    faiss_weight: parseFloat(document.getElementById('universityFAISSWeight').value)
+                    dense_weight: parseFloat(document.getElementById('universityFAISSWeight').value)
                 },
-                performance: {
-                    cache_enabled: document.getElementById('cacheEnabled').checked
-                }
+                cache_enabled: document.getElementById('cacheEnabled').checked
             };
             const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
             const url = window.URL.createObjectURL(blob);
@@ -465,7 +294,7 @@
             a.download = 'udc_config.json';
             a.click();
             window.URL.revokeObjectURL(url);
-            showAlert('Configuration exported cleanly!', 'success');
+            showAlert('Exported udc_config.json', 'success');
         }
 
         async function viewLogs() {

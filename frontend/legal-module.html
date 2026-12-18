@@ -3,197 +3,141 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Legal Awareness Module - Unified Digital Companion</title>
+    <title>Legal Awareness — Unified Digital Companion</title>
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <!-- Header -->
-    <header class="header">
-        <div class="header-left">
-            <h1 class="project-title">UDC System</h1>
-        </div>
-        <div class="header-center">
-            <span class="institution">Unified Digital Companion</span>
-        </div>
-        <div class="header-right">
-            <span class="user-role">Admin</span>
-            <button class="btn-secondary" onclick="logout()">Logout</button>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="index.html" class="brand">
+                <span class="brand-mark">U</span>
+                <span>Unified Digital Companion</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary Navigation">
+                <a href="index.html" class="nav-link">Ask</a>
+                <a href="legal-module.html" class="nav-link active">Legal</a>
+                <a href="university-module.html" class="nav-link">Campus</a>
+                <a href="analysis.html" class="nav-link">Metrics</a>
+                <a href="reports.html" class="nav-link">Reports</a>
+                <a href="settings.html" class="nav-link">Settings</a>
+                <a href="help.html" class="nav-link">Help</a>
+            </nav>
+            <div class="topbar-right">
+                <span id="apiStatusPill" class="api-pill api-waking">Connecting…</span>
+            </div>
         </div>
     </header>
 
-    <!-- Navigation -->
-    <nav class="navigation">
-        <a href="index.html" class="nav-link">Dashboard</a>
-        <a href="legal-module.html" class="nav-link active">Legal Awareness</a>
-        <a href="university-module.html" class="nav-link">University Support</a>
-        <a href="analysis.html" class="nav-link">Analysis</a>
-        <a href="reports.html" class="nav-link">Reports</a>
-        <a href="settings.html" class="nav-link">Settings</a>
-        <a href="help.html" class="nav-link">Help</a>
-    </nav>
-
-    <!-- Main Content -->
-    <main class="main-content">
-        <!-- Breadcrumbs -->
-        <div class="breadcrumbs">
-            <span><a href="index.html">Home</a></span> / <span class="current">Legal Awareness Module</span>
-        </div>
-
-        <!-- Page Title -->
+    <main class="main-content narrow">
         <div class="page-header">
-            <h2>⚖️ Legal Awareness Module</h2>
-            <p>Indian Legal Question-Answering System powered by Legal-BERT + Hybrid RAG (IPC Snapshot + BNS Advisory)</p>
+            <div>
+                <h1>Legal Awareness</h1>
+                <p>Indian statutory &amp; judicial retrieval across 9,763 curated QA pairs · Legal-BERT + Hybrid RAG</p>
+            </div>
+            <span class="status-badge neutral">IPC Snapshot · BNS Notice</span>
         </div>
 
-        <!-- Query Input Section -->
-        <section class="content-section">
-            <h3>Ask a Legal Question</h3>
-            
-            <form id="legalQueryForm" onsubmit="submitLegalQuery(event)">
-                <div class="form-group">
-                    <label class="form-label required" for="legalQuestion">Enter your legal query</label>
-                    <textarea 
-                        id="legalQuestion" 
-                        class="form-textarea" 
-                        placeholder="E.g., What is Section 420 of IPC?"
-                        required
-                    ></textarea>
-                    <div class="chip-row">
-                        <button type="button" class="sample-chip" onclick="setLegalSample('What is Section 420 IPC?')">Section 420 IPC</button>
-                        <button type="button" class="sample-chip" onclick="setLegalSample('What is Section 307 IPC?')">Section 307 IPC</button>
-                        <button type="button" class="sample-chip" onclick="setLegalSample('Explain Section 302 IPC punishment for murder.')">Section 302 IPC</button>
-                        <button type="button" class="sample-chip" onclick="setLegalSample('What is the role of Arbitration and Section 34 petition?')">Arbitration Act</button>
-                    </div>
+        <form id="legalQueryForm" class="composer" onsubmit="submitLegalQuery(event)">
+            <textarea
+                id="legalQuestion"
+                class="composer-textarea"
+                placeholder="Ask about an IPC section, bail provision, or Supreme Court legal QA…"
+                onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); document.getElementById('legalQueryForm').requestSubmit();}"
+                required
+            ></textarea>
+            <div class="composer-bar">
+                <select id="category" class="form-select compact" aria-label="Legal Category">
+                    <option value="">All Categories</option>
+                    <option value="Criminal Law">Criminal Law</option>
+                    <option value="General Legal">General Legal</option>
+                    <option value="IPC Sections">IPC Sections</option>
+                    <option value="Procedural Law">Procedural Law</option>
+                    <option value="Constitutional Law">Constitutional Law</option>
+                    <option value="Civil Law">Civil Law</option>
+                </select>
+                <div class="action-buttons">
+                    <button type="button" class="btn-ghost" onclick="clearForm()">Clear</button>
+                    <button type="submit" class="btn-primary">Search Law →</button>
                 </div>
+            </div>
+        </form>
 
-                <div class="form-group">
-                    <label class="form-label" for="category">Category (Optional)</label>
-                    <select id="category" class="form-select">
-                        <option value="">All Categories</option>
-                        <option value="Criminal Law">Criminal Law</option>
-                        <option value="General Legal">General Legal</option>
-                        <option value="IPC Sections">IPC Sections</option>
-                        <option value="Procedural Law">Procedural Law</option>
-                        <option value="Constitutional Law">Constitutional Law</option>
-                        <option value="Civil Law">Civil Law</option>
-                    </select>
-                </div>
+        <div class="chip-row">
+            <button type="button" class="sample-chip" onclick="setLegalSample('What is Section 420 IPC?')">Section 420 IPC</button>
+            <button type="button" class="sample-chip" onclick="setLegalSample('What is Section 307 IPC?')">Section 307 IPC</button>
+            <button type="button" class="sample-chip" onclick="setLegalSample('Explain Section 302 IPC punishment for murder.')">Section 302 IPC</button>
+            <button type="button" class="sample-chip" onclick="setLegalSample('What is the role of Arbitration and Section 34 petition?')">Arbitration Act</button>
+        </div>
 
-                <button type="submit" class="btn-primary">Submit Query</button>
-                <button type="button" class="btn-secondary" onclick="clearForm()">Clear</button>
-            </form>
-        </section>
-
-        <!-- Results Section -->
-        <section class="content-section" id="resultsSection" style="display: none;">
-            <h3>Query Results</h3>
-            
+        <section id="resultsSection" class="result-block" style="display: none;">
             <div id="criminalWarning" class="alert alert-warning" style="display: none;">
-                <span>⚠</span>
                 <div>
-                    <strong>Criminal / Urgent Safety Notice</strong><br>
-                    This query involves criminal or high-risk matters. In an emergency, call India ERSS <strong>112</strong> (or <strong>100</strong>) and consult a qualified legal professional. Statutory text reflects the IPC-era corpus snapshot — verify current BNS/BNSS/BSA (post-July 2024) equivalents.
+                    <strong>Criminal / Urgent Safety Notice:</strong> In an emergency, call India ERSS <strong>112</strong> (or <strong>100</strong>) and consult a qualified advocate. Statutory text reflects the IPC-era corpus snapshot — verify current BNS / BNSS / BSA (post-July 2024) equivalents.
                 </div>
             </div>
 
             <div id="primaryLegalAnswer"></div>
 
             <details class="evidence-details" id="legalEvidenceDetails">
-                <summary id="legalEvidenceSummary">View Supporting Corpus Matches</summary>
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Rank</th>
-                            <th>Question Match</th>
-                            <th>Answer</th>
-                            <th>Category</th>
-                            <th>Confidence</th>
-                        </tr>
-                    </thead>
-                    <tbody id="resultsTableBody">
-                        <!-- Results will be inserted here -->
-                    </tbody>
-                </table>
+                <summary id="legalEvidenceSummary">Supporting Corpus Matches</summary>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Matched Prompt</th>
+                                <th>Answer</th>
+                                <th>Category</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTableBody"></tbody>
+                    </table>
+                </div>
             </details>
         </section>
 
-        <!-- Module Statistics -->
-        <section class="content-section">
-            <h3>Module Statistics</h3>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Metric</th>
-                        <th>Value</th>
-                        <th>Description</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Total QA Pairs</strong></td>
-                        <td>9,763</td>
-                        <td>IndicLegalQA (9,701) + IPC (28) + Procedural (10) + Deprioritized Synthetic (24)</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Corpus Retrieval EM</strong></td>
-                        <td>99.6%</td>
-                        <td>Internal corpus retrieval match (Springer Ch. 26 benchmark EM: 48.7%)</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Corpus Retrieval F1</strong></td>
-                        <td>99.7%</td>
-                        <td>Internal corpus token overlap (Springer Ch. 26 benchmark F1: 62.4%)</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Groundedness</strong></td>
-                        <td>82.3% (Paper) · 100.0% (Extractive)</td>
-                        <td>Answers cited & grounded directly in retrieved legal passages</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Hallucination Rate</strong></td>
-                        <td>7.9% (Paper) · 0.0% (Extractive)</td>
-                        <td>Extractive statutory retrieval prevents ungrounded fabrication</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Model Stack</strong></td>
-                        <td>Legal-BERT + Hybrid RAG</td>
-                        <td>Legal-BERT/BM25 retrieval with synthetic-source deprioritization</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <!-- Dataset Information -->
-        <section class="content-section">
-            <h3>Dataset Information</h3>
-            <div class="info-grid">
+        <details class="clean-details" style="margin-top: 28px;">
+            <summary>Corpus Composition &amp; Benchmark Specs (9,763 QA)</summary>
+            <div class="info-grid" style="margin-bottom: 14px;">
                 <div class="info-item">
-                    <strong>IndicLegalQA:</strong> 9,701 Supreme Court &amp; High Court legal QA pairs
+                    <strong>IndicLegalQA</strong>
+                    9,701 Supreme Court &amp; High Court QA pairs
                 </div>
                 <div class="info-item">
-                    <strong>IPC Statutes:</strong> 28 key IPC sections (IPC-era snapshot; verify BNS/BNSS/BSA post-July 2024)
+                    <strong>IPC Statutes</strong>
+                    28 key sections (IPC-era snapshot; verify BNS/BNSS/BSA)
                 </div>
                 <div class="info-item">
-                    <strong>Procedural &amp; Filtered:</strong> 10 verified procedural QA + 24 deprioritized synthetic test items (9,763 total)
+                    <strong>Procedural &amp; Filtered</strong>
+                    10 procedural QA + 24 deprioritized synthetic test items
                 </div>
                 <div class="info-item">
-                    <strong>Safety &amp; Privacy:</strong> PII redaction enabled · Emergency ERSS 112 / 100 guidance
+                    <strong>Benchmarks</strong>
+                    Corpus EM: 99.6% · Springer Ch. 26: 48.7% EM / 82.3% Grounding
                 </div>
             </div>
-        </section>
+        </details>
     </main>
 
-    <!-- Footer -->
     <footer class="footer">
-        <p>&copy; 2026 Unified Digital Companion (UDC) · Springer LNEE Vol. 1694 (DOI: 10.1007/978-981-92-6632-6_26). All rights reserved.</p>
+        <div class="footer-inner">
+            <span>Unified Digital Companion · DOI: 10.1007/978-981-92-6632-6_26</span>
+            <div class="footer-links">
+                <a href="index.html">Ask</a>
+                <a href="university-module.html">Campus</a>
+                <a href="analysis.html">Metrics</a>
+            </div>
+        </div>
     </footer>
 
     <script src="config.js"></script>
     <script src="script.js"></script>
     <script>
         function setLegalSample(q) {
-            document.getElementById('legalQuestion').value = q;
+            const box = document.getElementById('legalQuestion');
+            box.value = q;
+            box.focus();
         }
 
         async function submitLegalQuery(event) {
@@ -202,7 +146,7 @@
             const category = document.getElementById('category').value;
             if (!question) return;
 
-            showLoading('Searching 9,763 Legal QA records...');
+            showLoading('Searching 9,763 Legal QA records…');
             try {
                 const savedTopK = parseInt(localStorage.getItem('udc_legal_top_k') || '5', 10);
                 const data = await apiFetch('/api/legal/ask', {
@@ -215,14 +159,9 @@
                 });
 
                 const warnEl = document.getElementById('criminalWarning');
-                if (data.is_criminal_query) {
-                    warnEl.style.display = 'flex';
-                } else {
-                    warnEl.style.display = 'none';
-                }
+                warnEl.style.display = data.is_criminal_query ? 'flex' : 'none';
 
                 displayResults(data);
-                showAlert(`Retrieved grounded answer in ${data.latency_ms} ms.`, 'success');
             } catch (err) {
                 showAlert(`Legal API error: ${err.message}`, 'error');
             } finally {
@@ -254,28 +193,28 @@
             primaryEl.innerHTML = `
                 <div class="primary-answer-card">
                     <div class="primary-answer-header">
-                        <strong style="color:#0A3D62; font-size:15px;">⚖️ Primary Grounded Legal Answer</strong>
+                        <span class="primary-answer-title">Primary Grounded Answer</span>
                         <div class="primary-answer-meta">
-                            <span class="status-badge ${badgeClass}">Confidence: ${confPct}%</span>
+                            <span class="status-badge ${badgeClass}">${confPct}% confidence</span>
                             <span>${escapeHtml(best.category)}</span>
                             <span>· ${data.latency_ms} ms</span>
                         </div>
                     </div>
                     <div class="primary-answer-text">${escapeHtml(data.response || best.answer)}</div>
                     <div class="primary-answer-source">
-                        <strong>Matched Prompt:</strong> ${escapeHtml(best.question)} &nbsp;|&nbsp;
-                        <strong>Citation Source:</strong> ${escapeHtml(best.source || 'Legal Corpus')}
+                        <span><strong>Matched:</strong> ${escapeHtml(best.question)}</span>
+                        <span><strong>Citation:</strong> ${escapeHtml(best.source || 'Legal Corpus')}</span>
                     </div>
                 </div>
             `;
 
-            summaryEl.textContent = `View Supporting Corpus Matches (Top ${results.length})`;
+            summaryEl.textContent = `Supporting Corpus Matches (${results.length})`;
             results.forEach(result => {
                 const row = tbody.insertRow();
                 row.innerHTML = `
                     <td>${result.rank}</td>
                     <td>${escapeHtml(result.question)}</td>
-                    <td>${escapeHtml(result.answer)}<br><small style="color:#666;">Source: ${escapeHtml(result.source || 'Corpus')}</small></td>
+                    <td>${escapeHtml(result.answer)}<br><small style="color:var(--ink-subtle);">Source: ${escapeHtml(result.source || 'Corpus')}</small></td>
                     <td>${escapeHtml(result.category)}</td>
                     <td><span class="status-badge ${result.confidence >= 0.75 ? 'success' : 'warning'}">${(result.confidence * 100).toFixed(1)}%</span></td>
                 `;
