@@ -224,7 +224,7 @@ def generate_answer(question, k=5):
         # Compute confidence first for return value
         try:
             conf = compute_confidence(question, top_k=1)
-        except:
+        except Exception:
             conf = 0.0
         
         # Check confidence threshold early

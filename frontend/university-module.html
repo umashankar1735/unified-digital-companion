@@ -166,14 +166,13 @@
 
             showLoading('Searching 503 Campus FAQs…');
             try {
-                const savedTopK = parseInt(localStorage.getItem('udc_univ_top_k') || '5', 10);
+                const savedRaw = localStorage.getItem('udc_univ_top_k');
+                const savedTopK = savedRaw ? parseInt(savedRaw, 10) : NaN;
+                const payload = { question, category: category || null };
+                if (!isNaN(savedTopK)) payload.top_k = savedTopK;
                 const data = await apiFetch('/api/university/ask', {
                     method: 'POST',
-                    body: JSON.stringify({
-                        question,
-                        category: category || null,
-                        top_k: isNaN(savedTopK) ? 5 : savedTopK
-                    })
+                    body: JSON.stringify(payload)
                 });
 
                 const results = data.all_matches || [];

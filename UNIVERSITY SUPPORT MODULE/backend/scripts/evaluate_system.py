@@ -54,7 +54,7 @@ class UniversitySupportEvaluator:
             print("🔧 Loading cross-encoder reranker...")
             self.reranker = CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2')
             self.has_reranker = True
-        except:
+        except Exception:
             print("⚠️  Reranker not available")
             self.has_reranker = False
         
@@ -78,7 +78,7 @@ class UniversitySupportEvaluator:
         
         return [c for c, _ in scored[:k]]
     
-    def calculate_recall_at_k(self, test_size: int = 500, k_values: list = [1, 3, 5, 10], 
+    def calculate_recall_at_k(self, test_size: int = 500, k_values: tuple = (1, 3, 5, 10), 
                                use_reranker: bool = False) -> dict:
         """Calculate Recall@K metrics"""
         print(f"\n{'='*80}")

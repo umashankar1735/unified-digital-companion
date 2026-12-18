@@ -79,6 +79,11 @@
                             <strong>Criminal / Urgent Safety Notice:</strong> In an emergency, call India ERSS <strong>112</strong> (or <strong>100</strong>) and consult a qualified advocate. Statutory text reflects the IPC-era corpus snapshot — verify current BNS / BNSS / BSA (post-July 2024) equivalents.
                         </div>
                     </div>
+                    <div id="lowConfidenceNotice" class="alert alert-warning" style="display: none;">
+                        <div>
+                            <strong>Low Confidence Advisory:</strong> Retrieval similarity fell below the configured threshold (<span id="lowConfThresholdPct">45%</span>). Review supporting statutes below before relying on this snippet.
+                        </div>
+                    </div>
 
                     <div id="primaryLegalAnswer"></div>
 
@@ -159,18 +164,23 @@
 
             showLoading('Synthesizing legal guidance…');
             try {
-                const savedTopK = parseInt(localStorage.getItem('udc_legal_top_k') || '5', 10);
+                const savedRaw = localStorage.getItem('udc_legal_top_k');
+                const savedTopK = savedRaw ? parseInt(savedRaw, 10) : NaN;
+                const payload = { question, category: category || null };
+                if (!isNaN(savedTopK)) payload.top_k = savedTopK;
                 const data = await apiFetch('/api/legal/ask', {
                     method: 'POST',
-                    body: JSON.stringify({
-                        question,
-                        category: category || null,
-                        top_k: isNaN(savedTopK) ? 5 : savedTopK
-                    })
+                    body: JSON.stringify(payload)
                 });
 
                 const warnEl = document.getElementById('criminalWarning');
                 warnEl.style.display = data.is_criminal_query ? 'flex' : 'none';
+                const lowEl = document.getElementById('lowConfidenceNotice');
+                if (lowEl) {
+                    const threshPct = (Number(data.confidence_threshold || 0.45) * 100).toFixed(0);
+                    document.getElementById('lowConfThresholdPct').textContent = `${threshPct}%`;
+                    lowEl.style.display = (!data.is_criminal_query && data.low_confidence) ? 'flex' : 'none';
+                }
 
                 displayResults(data);
             } catch (err) {

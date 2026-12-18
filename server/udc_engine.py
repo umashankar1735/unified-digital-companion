@@ -9,6 +9,8 @@ free 512 MB cloud containers with sub-100ms queries and grounded chatbot synthes
 
 from __future__ import annotations
 
+import atexit
+import contextlib
 import csv
 import gc
 import gzip
@@ -17,6 +19,7 @@ import os
 import re
 import sqlite3
 import tempfile
+import threading
 import time
 from collections import Counter, defaultdict, deque
 from datetime import datetime, timezone
@@ -375,9 +378,23 @@ class UDCEngine:
         self._sec_to_rows: Dict[str, List[int]] = {}
         self._art_to_rows: Dict[str, List[int]] = {}
 
+        self._index_lock = threading.RLock()
         self.db_path = SQLITE_DB_PATH
+        atexit.register(self._cleanup_db)
         self.loaded_at: str = ""
         self.load_indices()
+
+    def _cleanup_db(self) -> None:
+        try:
+            if self.db_path.exists():
+                self.db_path.unlink()
+        except OSError:
+            pass
+
+    def _cache_set(self, key: str, payload: Dict[str, Any]) -> None:
+        if len(self._cache) >= 512:
+            self._cache.clear()
+        self._cache[key] = payload
 
     def _log(self, msg: str) -> None:
         ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
@@ -397,17 +414,10 @@ class UDCEngine:
                 for row in csv.DictReader(gz):
                     yield row
 
-    def load_indices(self) -> None:
-        t0 = time.perf_counter()
-        self._cache.clear()
-        self.legal_cat_counts.clear()
-        self.legal_src_counts.clear()
-        self.univ_cat_counts.clear()
-
-        if self.db_path.exists():
-            self.db_path.unlink()
-
-        conn = self._db_conn()
+    def _create_temp_sqlite(self, tmp_db: Path) -> sqlite3.Connection:
+        if tmp_db.exists():
+            tmp_db.unlink()
+        conn = sqlite3.connect(str(tmp_db), check_same_thread=False)
         cur = conn.cursor()
         cur.execute("PRAGMA journal_mode=OFF;")
         cur.execute("PRAGMA synchronous=OFF;")
@@ -417,6 +427,33 @@ class UDCEngine:
         cur.execute(
             "CREATE TABLE univ (idx INTEGER PRIMARY KEY, row_id TEXT, question TEXT, answer TEXT, category TEXT)"
         )
+        return conn
+
+    def load_indices(self) -> None:
+        with self._index_lock:
+            t0 = time.perf_counter()
+            self._cache.clear()
+            self.legal_cat_counts.clear()
+            self.legal_src_counts.clear()
+            self.univ_cat_counts.clear()
+
+            tmp_db = self.db_path.with_suffix(f".tmp_{threading.get_ident()}.db")
+            conn = self._create_temp_sqlite(tmp_db)
+            try:
+                cur = conn.cursor()
+                self._populate_indices(cur, conn, t0)
+                conn.close()
+                os.replace(tmp_db, self.db_path)
+            except Exception:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+                if tmp_db.exists():
+                    tmp_db.unlink()
+                raise
+
+    def _populate_indices(self, cur: sqlite3.Cursor, conn: sqlite3.Connection, t0: float) -> None:
 
         guide_sources = {s["source"].lower().strip() for s in STATUTORY_SUPPLEMENTS} | {"procedural"}
         ace_flags: List[bool] = []
@@ -549,7 +586,6 @@ class UDCEngine:
 
         cur.executemany("INSERT INTO univ VALUES (?, ?, ?, ?, ?)", univ_batch)
         conn.commit()
-        conn.close()
 
         self.univ_count = uidx
         self._univ_cat_masks = {}
@@ -580,13 +616,12 @@ class UDCEngine:
     def _fetch_legal_rows(self, indices: List[int]) -> Dict[int, Dict[str, Any]]:
         if not indices:
             return {}
-        conn = self._db_conn()
         placeholders = ",".join("?" for _ in indices)
-        rows = conn.execute(
-            f"SELECT idx, question, answer, category, source, safety FROM legal WHERE idx IN ({placeholders})",
-            indices,
-        ).fetchall()
-        conn.close()
+        with self._index_lock, contextlib.closing(self._db_conn()) as conn:
+            rows = conn.execute(
+                f"SELECT idx, question, answer, category, source, safety FROM legal WHERE idx IN ({placeholders})",
+                indices,
+            ).fetchall()
         return {
             r[0]: {
                 "question": r[1],
@@ -601,13 +636,12 @@ class UDCEngine:
     def _fetch_univ_rows(self, indices: List[int]) -> Dict[int, Dict[str, Any]]:
         if not indices:
             return {}
-        conn = self._db_conn()
         placeholders = ",".join("?" for _ in indices)
-        rows = conn.execute(
-            f"SELECT idx, row_id, question, answer, category FROM univ WHERE idx IN ({placeholders})",
-            indices,
-        ).fetchall()
-        conn.close()
+        with self._index_lock, contextlib.closing(self._db_conn()) as conn:
+            rows = conn.execute(
+                f"SELECT idx, row_id, question, answer, category FROM univ WHERE idx IN ({placeholders})",
+                indices,
+            ).fetchall()
         return {
             r[0]: {
                 "id": r[1],
@@ -748,7 +782,12 @@ class UDCEngine:
         k = int(top_k or self.settings["legal_top_k"])
         k = max(1, min(k, 20))
         q_clean = _safe_str(question)
-        cache_key = f"legal::{q_clean.lower()}::{k}::{(category or '').lower()}::{min_score}"
+        conf_threshold = float(self.settings["legal_confidence"])
+        max_tokens = int(self.settings["legal_max_length"])
+        cache_key = (
+            f"legal::{q_clean.lower()}::{k}::{(category or '').lower()}::"
+            f"{min_score}::{conf_threshold:.2f}::{max_tokens}"
+        )
         if self.settings["cache_enabled"] and cache_key in self._cache:
             cached = dict(self._cache[cache_key])
             cached["cache_hit"] = True
@@ -807,7 +846,7 @@ class UDCEngine:
 
         matches: List[Dict[str, Any]] = []
         any_safety_row = False
-        for rank, idx in enumerate(top_idx, start=1):
+        for idx in top_idx:
             raw_s = float(scores[idx])
             conf = round(min(0.99, max(0.05, raw_s * 1.15 if raw_s < 0.85 else raw_s)), 4)
             if conf < min_score:
@@ -819,7 +858,7 @@ class UDCEngine:
                 any_safety_row = True
             matches.append(
                 {
-                    "rank": rank,
+                    "rank": len(matches) + 1,
                     "question": row["question"],
                     "answer": row["answer"],
                     "category": row["category"],
@@ -834,6 +873,10 @@ class UDCEngine:
         )
         best = matches[0] if matches else None
         chatbot_response = self._synthesize_legal_chat_reply(q_clean, matches, is_crim)
+        words = chatbot_response.split()
+        if max_tokens > 0 and len(words) > max_tokens:
+            chatbot_response = " ".join(words[:max_tokens]).rstrip(".,;:") + "…"
+        low_confidence = (best["confidence"] < conf_threshold) if best else True
         safety_disclaimer = (
             "LEGAL DISCLAIMER: This response comes from an IPC-era research snapshot (verify post-July 2024 "
             "BNS/BNSS/BSA statutory updates before formal legal reliance) and is for legal awareness only. "
@@ -849,15 +892,15 @@ class UDCEngine:
             "response": chatbot_response,
             "best_match": best,
             "is_criminal_query": is_crim,
+            "low_confidence": low_confidence,
+            "confidence_threshold": conf_threshold,
             "safety_disclaimer": safety_disclaimer,
             "all_matches": matches,
             "latency_ms": latency_ms,
             "cache_hit": False,
         }
         if self.settings["cache_enabled"]:
-            if len(self._cache) >= 512:
-                self._cache.clear()
-            self._cache[cache_key] = payload
+            self._cache_set(cache_key, payload)
         return payload
 
     # ------------------------------------------------------------------
@@ -974,13 +1017,13 @@ class UDCEngine:
             "cache_hit": False,
         }
         if self.settings["cache_enabled"]:
-            self._cache[cache_key] = payload
+            self._cache_set(cache_key, payload)
         return payload
 
     # ------------------------------------------------------------------
     # Intent Router (Legal vs University)
     # ------------------------------------------------------------------
-    def route_query(self, question: str, top_k: int = 5) -> Dict[str, Any]:
+    def route_query(self, question: str, top_k: Optional[int] = None) -> Dict[str, Any]:
         t0 = time.perf_counter()
         q_clean = _safe_str(question)
         toks = set(tokenize(q_clean))

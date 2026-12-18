@@ -5,7 +5,6 @@ Evaluates both Legal Awareness and University Support modules
 Calculates: EM, F1, Grounding, Hallucination, Intent Routing Accuracy
 """
 
-import subprocess
 import sys
 import json
 import re
@@ -13,7 +12,7 @@ import numpy as np
 import pandas as pd
 from pathlib import Path
 from datetime import datetime
-from typing import List, Dict, Tuple
+from typing import Dict
 from collections import Counter
 from sentence_transformers import SentenceTransformer, util
 import warnings

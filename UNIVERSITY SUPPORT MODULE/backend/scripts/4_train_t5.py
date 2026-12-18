@@ -1,7 +1,6 @@
 # scripts/4_train_t5.py
 from datasets import load_dataset
 from transformers import AutoTokenizer, AutoModelForSeq2SeqLM, DataCollatorForSeq2Seq, Seq2SeqTrainingArguments, Seq2SeqTrainer
-import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

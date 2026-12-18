@@ -6,7 +6,7 @@ import pandas as pd
 import torch
 from pathlib import Path
 from sentence_transformers import SentenceTransformer, util
-from typing import Dict, List, Tuple
+from typing import Dict, List
 import re
 
 class LegalChatbot:
@@ -90,7 +90,6 @@ class LegalChatbot:
             # Check for IPC section specific match
             elif "section" in query_lower and "ipc" in query_lower:
                 # Extract section number from query
-                import re
                 query_sections = re.findall(r'\b\d+[a-z]?\b', query_lower)
                 question_sections = re.findall(r'\b\d+[a-z]?\b', question_lower)
                 

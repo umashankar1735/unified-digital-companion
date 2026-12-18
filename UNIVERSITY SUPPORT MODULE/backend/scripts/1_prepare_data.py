@@ -1,7 +1,6 @@
 # scripts/1_prepare_data.py
 import pandas as pd
 import re
-import os
 from pathlib import Path
 import json
 

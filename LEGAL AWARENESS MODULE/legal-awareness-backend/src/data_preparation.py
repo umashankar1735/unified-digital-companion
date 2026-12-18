@@ -3,7 +3,6 @@ Data Preparation Module for Legal Awareness System
 Merges IPC-QA, IndicLegalQA, and other legal datasets
 """
 import pandas as pd
-import os
 from pathlib import Path
 
 class DataPreparation:

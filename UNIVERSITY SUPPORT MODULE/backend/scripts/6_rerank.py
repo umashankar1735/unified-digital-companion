@@ -1,7 +1,6 @@
 # scripts/6_rerank.py
 from sentence_transformers import CrossEncoder
 from scripts._utils import hybrid_retrieve
-from pathlib import Path
 
 model = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")  # small & good
 def rerank(question, candidates):

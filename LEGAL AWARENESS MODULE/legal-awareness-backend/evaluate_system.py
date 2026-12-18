@@ -42,7 +42,7 @@ class LegalSystemEvaluator:
             print("🔧 Loading cross-encoder reranker...")
             self.reranker = CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2')
             self.has_reranker = True
-        except:
+        except Exception:
             print("⚠️  Reranker not available - will compare baseline only")
             self.has_reranker = False
         
@@ -76,7 +76,7 @@ class LegalSystemEvaluator:
         retrieval_time = (time.time() - start_time) * 1000  # Convert to ms
         return results, retrieval_time
     
-    def calculate_recall_at_k(self, test_size: int = 500, k_values: List[int] = [1, 3, 5, 10],
+    def calculate_recall_at_k(self, test_size: int = 500, k_values: tuple = (1, 3, 5, 10),
                                use_reranker: bool = False) -> Dict:
         """Calculate Recall@K metrics"""
         print(f"\n{'='*80}")

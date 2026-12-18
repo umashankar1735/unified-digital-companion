@@ -12,6 +12,7 @@ Serves unified REST endpoints for:
 from __future__ import annotations
 
 import os
+import threading
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -52,12 +53,15 @@ app.add_middleware(
 )
 
 _engine: Optional[UDCEngine] = None
+_engine_lock = threading.Lock()
 
 
 def get_engine() -> UDCEngine:
     global _engine
     if _engine is None:
-        _engine = UDCEngine()
+        with _engine_lock:
+            if _engine is None:
+                _engine = UDCEngine()
     return _engine
 
 
@@ -66,26 +70,26 @@ def get_engine() -> UDCEngine:
 # ------------------------------------------------------------------
 class LegalAskRequest(BaseModel):
     question: str = Field(..., min_length=1)
-    top_k: Optional[int] = Field(default=5, ge=1, le=20)
+    top_k: Optional[int] = Field(default=None, ge=1, le=20)
     category: Optional[str] = None
     min_score: float = Field(default=0.0, ge=0.0, le=1.0)
 
 
 class LegalSearchRequest(BaseModel):
     query: str = Field(..., min_length=1)
-    top_k: Optional[int] = Field(default=5, ge=1, le=20)
+    top_k: Optional[int] = Field(default=None, ge=1, le=20)
     filters: Optional[Dict[str, Any]] = None
 
 
 class UniversityAskRequest(BaseModel):
     question: str = Field(..., min_length=1)
-    top_k: Optional[int] = Field(default=5, ge=1, le=20)
+    top_k: Optional[int] = Field(default=None, ge=1, le=20)
     category: Optional[str] = None
 
 
 class RouteAskRequest(BaseModel):
     question: str = Field(..., min_length=1)
-    top_k: int = Field(default=5, ge=1, le=20)
+    top_k: Optional[int] = Field(default=None, ge=1, le=20)
 
 
 class SettingsUpdateRequest(BaseModel):

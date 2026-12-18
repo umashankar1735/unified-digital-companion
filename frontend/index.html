@@ -195,19 +195,27 @@
                         </div>
                     `);
                 }
+                const thresholdPct = (Number(r.threshold ?? r.confidence_threshold ?? 0.45) * 100).toFixed(0);
                 if (r.escalated) {
                     notices.push(`
                         <div class="alert alert-warning">
-                            <span>Low confidence threshold (&lt;45%). Escalated to Student Affairs (studentaffairs@av.amrita.edu).</span>
+                            <span>Low confidence threshold (&lt;${thresholdPct}%). Escalated to Student Affairs (studentaffairs@av.amrita.edu).</span>
+                        </div>
+                    `);
+                } else if (routedMod === 'legal' && r.low_confidence && !r.is_criminal_query) {
+                    notices.push(`
+                        <div class="alert alert-warning">
+                            <span>Confidence below configured threshold (${thresholdPct}%). Review cited sources below and verify applicable statutes.</span>
                         </div>
                     `);
                 }
 
                 const topMatch = matches[0] || null;
+                const thresholdVal = Number(r.threshold ?? r.confidence_threshold ?? 0.45);
                 const ansConfPct = topMatch
                     ? (Number(topMatch.confidence || 0) * 100).toFixed(1)
                     : (Number(data.routing_confidence || data.confidence || 0) * 100).toFixed(1);
-                const ansBadge = (topMatch && topMatch.confidence < 0.45) || r.escalated
+                const ansBadge = (topMatch && topMatch.confidence < thresholdVal) || r.escalated
                     ? 'error'
                     : (Number(ansConfPct) >= 75 ? 'success' : 'warning');
 
@@ -234,7 +242,7 @@
                             <div class="primary-answer-meta">
                                 <span class="status-badge ${ansBadge}">${ansConfPct}% confidence</span>
                                 ${topMatch ? `<span>${escapeHtml(topMatch.category)}</span>` : ''}
-                                <span>· ${r.latency_ms || data.latency_ms} ms</span>
+                                <span>· ${r.latency_ms ?? data.latency_ms ?? 0} ms</span>
                             </div>
                         </div>
                         <div class="primary-answer-text">${formatBotReply(topAns)}</div>

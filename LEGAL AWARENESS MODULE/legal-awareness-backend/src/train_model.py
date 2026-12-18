@@ -3,7 +3,6 @@ Model Training Module for Legal Awareness System
 Fine-tunes InLegalBERT on merged legal QA dataset
 """
 import pandas as pd
-import numpy as np
 import torch
 import os
 from pathlib import Path
