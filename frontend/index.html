@@ -242,6 +242,10 @@
                     banner += `<div class="alert alert-warning"><span>⚠</span><div><strong>Low-Confidence HITL Escalation:</strong> Routed to Student Affairs (studentaffairs@av.amrita.edu).</div></div>`;
                 }
 
+                const topMatch = matches[0] || null;
+                const ansConfPct = topMatch ? (Number(topMatch.confidence || 0) * 100).toFixed(1) : (data.routing_confidence * 100).toFixed(1);
+                const ansBadge = (topMatch && topMatch.confidence < 0.45) ? 'error' : ((topMatch && topMatch.confidence >= 0.75) ? 'success' : 'warning');
+
                 const rowsHtml = matches.map(m => `
                     <tr>
                         <td>${m.rank}</td>
@@ -255,13 +259,20 @@
                 const out = document.getElementById('routerOutput');
                 out.innerHTML = `
                     ${banner}
-                    <div style="background: #F5F6FA; padding: 16px 20px; border-left: 4px solid #0A3D62; margin-bottom: 12px;">
-                        <strong style="color:#0A3D62;">Primary Grounded Answer:</strong><br>
-                        <p style="margin-top:6px; font-size:15px; line-height:1.7;">${escapeHtml(topAns)}</p>
+                    <div class="primary-answer-card">
+                        <div class="primary-answer-header">
+                            <strong style="color:#0A3D62; font-size:15px;">Primary Grounded Answer</strong>
+                            <div class="primary-answer-meta">
+                                <span class="status-badge ${ansBadge}">Answer Confidence: ${ansConfPct}%</span>
+                                ${topMatch ? `<span>${escapeHtml(topMatch.category)}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="primary-answer-text">${escapeHtml(topAns)}</div>
+                        ${topMatch ? `<div class="primary-answer-source"><strong>Matched Question:</strong> ${escapeHtml(topMatch.question)}</div>` : ''}
                     </div>
-                    <details style="margin-top: 8px;">
-                        <summary style="cursor: pointer; font-weight: 500; color: #0A3D62; padding: 6px 0;">View Supporting Citations (${matches.length})</summary>
-                        <table class="data-table" style="margin-top: 10px;">
+                    <details class="evidence-details">
+                        <summary>View Supporting Corpus Matches (Top ${matches.length})</summary>
+                        <table class="data-table">
                             <thead><tr><th>Rank</th><th>Matched Prompt</th><th>Answer</th><th>Category</th><th>Score</th></tr></thead>
                             <tbody>${rowsHtml || '<tr><td colspan="5">No close matches found above threshold.</td></tr>'}</tbody>
                         </table>

@@ -89,14 +89,16 @@
         <section class="content-section" id="campusResultsSection" style="display: none;">
             <h3>Query Results</h3>
             
-            <div id="confidenceInfo" class="alert alert-success">
+            <div id="confidenceInfo" class="alert alert-success" style="display: none;">
                 <span>✓</span>
                 <div id="confidenceMessage"></div>
             </div>
 
-            <details id="campusMatchesDetails" style="margin-top: 12px;">
-                <summary id="campusMatchesSummary" style="cursor: pointer; font-weight: 500; color: #0A3D62; padding: 8px 0;">View Supporting Campus Passages</summary>
-                <table class="data-table" id="campusResultsTable" style="margin-top: 10px;">
+            <div id="primaryCampusAnswer"></div>
+
+            <details class="evidence-details" id="campusEvidenceDetails">
+                <summary id="campusEvidenceSummary">View Supporting Retrieved Passages</summary>
+                <table class="data-table" id="campusResultsTable">
                     <thead>
                         <tr>
                             <th>Rank</th>
@@ -110,11 +112,11 @@
                         <!-- Results will be inserted here -->
                     </tbody>
                 </table>
-
-                <div class="action-buttons" style="margin-top: 15px;">
-                    <button class="btn-secondary" onclick="exportTableToCSV('campusResultsTable', 'campus_results.csv')">Export Results</button>
-                </div>
             </details>
+
+            <div class="action-buttons" style="margin-top: 20px;">
+                <button class="btn-secondary" onclick="exportTableToCSV('campusResultsTable', 'campus_results.csv')">Export Results</button>
+            </div>
         </section>
 
         <!-- Module Statistics -->
@@ -265,19 +267,38 @@
                 });
 
                 const results = data.all_matches || [];
-                displayCampusResults(results);
-
+                const topMatch = results[0] || null;
                 const confBox = document.getElementById('confidenceInfo');
+                const primaryEl = document.getElementById('primaryCampusAnswer');
                 const confPct = (Number(data.confidence || 0) * 100).toFixed(1);
+
                 if (data.escalated) {
+                    confBox.style.display = 'flex';
                     confBox.className = 'alert alert-warning';
                     document.getElementById('confidenceMessage').innerHTML =
-                        `<strong>HITL Escalation Triggered (Top Score: ${confPct}% &lt; ${(Number(data.threshold || 0.45) * 100).toFixed(0)}%)</strong><br>${escapeHtml(data.answer)}`;
+                        `<strong>HITL Escalation Triggered (Top Score: ${confPct}% &lt; ${(Number(data.threshold || 0.45) * 100).toFixed(0)}%)</strong> — Safely routed to Student Affairs.`;
                 } else {
-                    confBox.className = 'alert alert-success';
-                    document.getElementById('confidenceMessage').innerHTML =
-                        `<strong>Grounded Match (Confidence: ${confPct}% · ${data.latency_ms} ms)</strong><br>${escapeHtml(data.answer)}`;
+                    confBox.style.display = 'none';
                 }
+
+                const badgeClass = data.escalated ? 'error' : (data.confidence >= 0.7 ? 'success' : 'warning');
+                primaryEl.innerHTML = `
+                    <div class="primary-answer-card">
+                        <div class="primary-answer-header">
+                            <strong style="color:#0A3D62; font-size:15px;">🎓 Primary Grounded Campus Answer</strong>
+                            <div class="primary-answer-meta">
+                                <span class="status-badge ${badgeClass}">Confidence: ${confPct}%</span>
+                                ${topMatch ? `<span>${escapeHtml(topMatch.category)}</span>` : ''}
+                                <span>· ${data.latency_ms} ms</span>
+                            </div>
+                        </div>
+                        <div class="primary-answer-text">${escapeHtml(data.answer)}</div>
+                        ${topMatch ? `<div class="primary-answer-source"><strong>Matched FAQ:</strong> ${escapeHtml(topMatch.question)}</div>` : ''}
+                    </div>
+                `;
+
+                document.getElementById('campusEvidenceSummary').textContent = `View Supporting Retrieved Passages (Top ${results.length})`;
+                displayCampusResults(results);
 
                 showAlert(`Campus retrieval completed in ${data.latency_ms} ms.`, data.escalated ? 'warning' : 'success');
             } catch (err) {
@@ -288,12 +309,8 @@
         }
 
         function displayCampusResults(results) {
-            const detailsEl = document.getElementById('campusMatchesDetails');
-            const summaryEl = document.getElementById('campusMatchesSummary');
             const tbody = document.getElementById('campusResultsTableBody');
             tbody.innerHTML = '';
-            if (detailsEl) detailsEl.open = false;
-            if (summaryEl) summaryEl.textContent = `View Supporting Campus Passages (${results.length})`;
 
             if (!results.length) {
                 tbody.innerHTML = '<tr><td colspan="5">No close campus passages matched this query. Escalated to Student Affairs.</td></tr>';

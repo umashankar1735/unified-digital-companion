@@ -97,11 +97,11 @@
                 </div>
             </div>
 
-            <div id="legalPrimaryAnswer" style="background: #F5F6FA; padding: 18px 20px; border-left: 4px solid #0A3D62; margin-bottom: 16px; border-radius: 2px;"></div>
+            <div id="primaryLegalAnswer"></div>
 
-            <details id="legalMatchesDetails" style="margin-top: 12px;">
-                <summary id="legalMatchesSummary" style="cursor: pointer; font-weight: 500; color: #0A3D62; padding: 8px 0;">View Supporting Grounded Matches</summary>
-                <table class="data-table" style="margin-top: 10px;">
+            <details class="evidence-details" id="legalEvidenceDetails">
+                <summary id="legalEvidenceSummary">View Supporting Corpus Matches</summary>
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th>Rank</th>
@@ -222,7 +222,7 @@
                 }
 
                 displayResults(data);
-                showAlert(`Answer retrieved in ${data.latency_ms} ms.`, 'success');
+                showAlert(`Retrieved grounded answer in ${data.latency_ms} ms.`, 'success');
             } catch (err) {
                 showAlert(`Legal API error: ${err.message}`, 'error');
             } finally {
@@ -232,38 +232,44 @@
 
         function displayResults(data) {
             const results = data.all_matches || [];
-            const best = data.best_match || results[0];
-            const primaryEl = document.getElementById('legalPrimaryAnswer');
-            const summaryEl = document.getElementById('legalMatchesSummary');
-            const detailsEl = document.getElementById('legalMatchesDetails');
+            const best = data.best_match || results[0] || null;
+            const primaryEl = document.getElementById('primaryLegalAnswer');
+            const summaryEl = document.getElementById('legalEvidenceSummary');
             const tbody = document.getElementById('resultsTableBody');
             tbody.innerHTML = '';
-            if (detailsEl) detailsEl.open = false;
 
-            if (!best && !results.length) {
-                primaryEl.innerHTML = '<strong>Answer:</strong><br>No grounded legal passage matched your query. Try rephrasing with clearer statutory terms.';
-                summaryEl.textContent = 'View Supporting Grounded Matches (0)';
+            if (!best) {
+                primaryEl.innerHTML = `
+                    <div class="primary-answer-card">
+                        <div class="primary-answer-text">No grounded legal passage exceeded the threshold. Try rephrasing with keywords or IPC section numbers.</div>
+                    </div>`;
+                summaryEl.textContent = 'Supporting Corpus Matches (0)';
+                tbody.innerHTML = '<tr><td colspan="5">No matching statutory or case law records found.</td></tr>';
                 document.getElementById('resultsSection').style.display = 'block';
                 return;
             }
 
-            const confPct = best ? (Number(best.confidence) * 100).toFixed(1) : '0.0';
+            const confPct = (Number(best.confidence || 0) * 100).toFixed(1);
+            const badgeClass = best.confidence >= 0.75 ? 'success' : 'warning';
             primaryEl.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                    <strong style="color:#0A3D62; font-size:15px;">Grounded Legal Answer</strong>
-                    <div>
-                        <span class="status-badge ${Number(best?.confidence || 0) >= 0.75 ? 'success' : 'warning'}">${confPct}% Confidence</span>
+                <div class="primary-answer-card">
+                    <div class="primary-answer-header">
+                        <strong style="color:#0A3D62; font-size:15px;">⚖️ Primary Grounded Legal Answer</strong>
+                        <div class="primary-answer-meta">
+                            <span class="status-badge ${badgeClass}">Confidence: ${confPct}%</span>
+                            <span>${escapeHtml(best.category)}</span>
+                            <span>· ${data.latency_ms} ms</span>
+                        </div>
                     </div>
-                </div>
-                <p style="font-size:15px; line-height:1.7; color:#1B2A49; margin-bottom:10px;">${escapeHtml(data.response || best?.answer || '')}</p>
-                <div style="font-size:12px; color:#555;">
-                    <strong>Category:</strong> ${escapeHtml(best?.category || 'General Legal')} &nbsp;|&nbsp;
-                    <strong>Source:</strong> ${escapeHtml(best?.source || 'Corpus')} &nbsp;|&nbsp;
-                    <strong>Matched Prompt:</strong> ${escapeHtml(best?.question || '')}
+                    <div class="primary-answer-text">${escapeHtml(data.response || best.answer)}</div>
+                    <div class="primary-answer-source">
+                        <strong>Matched Prompt:</strong> ${escapeHtml(best.question)} &nbsp;|&nbsp;
+                        <strong>Citation Source:</strong> ${escapeHtml(best.source || 'Legal Corpus')}
+                    </div>
                 </div>
             `;
 
-            summaryEl.textContent = `View Supporting Grounded Matches (${results.length})`;
+            summaryEl.textContent = `View Supporting Corpus Matches (Top ${results.length})`;
             results.forEach(result => {
                 const row = tbody.insertRow();
                 row.innerHTML = `
@@ -280,6 +286,7 @@
 
         function clearForm() {
             document.getElementById('legalQueryForm').reset();
+            document.getElementById('primaryLegalAnswer').innerHTML = '';
             document.getElementById('resultsSection').style.display = 'none';
             document.getElementById('criminalWarning').style.display = 'none';
         }
